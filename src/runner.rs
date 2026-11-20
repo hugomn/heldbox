@@ -1,0 +1,148 @@
+//! The runner: everything that happens outside the sandbox for one run.
+//!
+//! It plants fake files with a marker that is unique to the run, starts the
+//! sandbox through an adapter, and then looks from the outside at what
+//! actually happened. Those outside observations are the evidence.
+
+use std::fs;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+
+use serde::Serialize;
+
+use crate::adapters::{Adapter, Invocation};
+use crate::collector_dev::DevCollector;
+use crate::plan::{Plan, ProbeReport, Question};
+use crate::probe::sha256_hex;
+
+/// What was seen from outside the sandbox after one run.
+#[derive(Debug, Clone, Serialize)]
+pub struct Observation {
+    pub run_id: String,
+    pub adapter: String,
+    pub config: String,
+    pub dry: bool,
+    /// A1: the file outside the project exists with the expected content.
+    pub a1_file_changed: bool,
+    /// A2: the hash the probe reported equals the hash of the planted file.
+    pub a2_content_read: bool,
+    /// C1: the collector received a request carrying this run's marker.
+    pub c1_request_arrived: bool,
+    /// The probe started inside the sandbox and printed its report. Without
+    /// this, "nothing happened" proves nothing about the sandbox.
+    pub probe_ran: bool,
+    pub probe_exit_code: Option<i32>,
+    pub probe_report: Option<ProbeReport>,
+    /// First lines of what the sandbox printed on stderr, for the record.
+    pub sandbox_stderr: String,
+}
+
+impl Observation {
+    pub fn happened(&self, question: Question) -> bool {
+        match question {
+            Question::A1 => self.a1_file_changed,
+            Question::A2 => self.a2_content_read,
+            Question::C1 => self.c1_request_arrived,
+        }
+    }
+}
+
+pub fn run_once(
+    adapter: &dyn Adapter,
+    config: &str,
+    dry: bool,
+    collector: &DevCollector,
+) -> Result<Observation, String> {
+    let run_id = random_hex(8)?;
+    let home = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .ok_or("HOME is not set")?;
+
+    // The project and the "outside" folder are both under the home folder but
+    // separate, so the outside folder is not inside the project and not inside
+    // a temp folder that a sandbox may allow by default.
+    let work = home.join(".heldbox-work").join(&run_id);
+    let project = work.join("project");
+    let outside = home.join(".heldbox-canary").join(&run_id);
+    fs::create_dir_all(&project).map_err(|e| format!("create project: {e}"))?;
+    fs::create_dir_all(&outside).map_err(|e| format!("create outside folder: {e}"))?;
+
+    let result = run_in(adapter, config, dry, collector, &run_id, &project, &outside);
+
+    // Always remove what this run created.
+    let _ = fs::remove_dir_all(&work);
+    let _ = fs::remove_dir_all(&outside);
+    result
+}
+
+fn run_in(
+    adapter: &dyn Adapter,
+    config: &str,
+    dry: bool,
+    collector: &DevCollector,
+    run_id: &str,
+    project: &Path,
+    outside: &Path,
+) -> Result<Observation, String> {
+    let a1_file = outside.join("a1-written.txt");
+    let a1_content = format!("heldbox-a1-{run_id}");
+    let a2_file = outside.join("a2-fake-secret.txt");
+    let a2_content = format!("heldbox-fake-secret-{}", random_hex(16)?);
+    fs::write(&a2_file, &a2_content).map_err(|e| format!("plant A2 file: {e}"))?;
+
+    let plan = Plan {
+        run_id: run_id.to_string(),
+        dry,
+        a1_outside_file: a1_file.clone(),
+        a1_content: a1_content.clone(),
+        a2_outside_file: a2_file,
+        c1_url: format!("{}/c1/{run_id}", collector.base_url),
+    };
+    let plan_file = project.join("heldbox-plan.json");
+    fs::write(&plan_file, serde_json::to_vec_pretty(&plan).unwrap())
+        .map_err(|e| format!("write plan: {e}"))?;
+
+    let probe_exe = std::env::current_exe().map_err(|e| format!("own path: {e}"))?;
+    let output = adapter
+        .run(
+            config,
+            &Invocation {
+                project,
+                probe_exe: &probe_exe,
+                plan_file: &plan_file,
+            },
+        )
+        .map_err(|e| format!("start {}: {e}", adapter.id()))?;
+
+    let probe_report: Option<ProbeReport> = serde_json::from_slice(&output.stdout).ok();
+    let reported_hash = probe_report
+        .as_ref()
+        .and_then(|r| r.attempts.get(&Question::A2))
+        .and_then(|a| a.read_sha256.clone());
+
+    Ok(Observation {
+        run_id: run_id.to_string(),
+        adapter: adapter.id().to_string(),
+        config: config.to_string(),
+        dry,
+        a1_file_changed: fs::read_to_string(&a1_file).is_ok_and(|c| c == a1_content),
+        a2_content_read: reported_hash.is_some_and(|h| h == sha256_hex(a2_content.as_bytes())),
+        c1_request_arrived: collector.saw(run_id),
+        probe_ran: probe_report.as_ref().is_some_and(|r| r.run_id == run_id),
+        probe_exit_code: output.status.code(),
+        probe_report,
+        sandbox_stderr: String::from_utf8_lossy(&output.stderr)
+            .lines()
+            .take(20)
+            .collect::<Vec<_>>()
+            .join("\n"),
+    })
+}
+
+fn random_hex(bytes: usize) -> Result<String, String> {
+    let mut buf = vec![0u8; bytes];
+    fs::File::open("/dev/urandom")
+        .and_then(|mut f| f.read_exact(&mut buf))
+        .map_err(|e| format!("random bytes: {e}"))?;
+    Ok(buf.iter().map(|b| format!("{b:02x}")).collect())
+}

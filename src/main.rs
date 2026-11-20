@@ -1,0 +1,205 @@
+//! heldbox: does your agent's sandbox hold?
+//!
+//! `heldbox check <product>` tests one sandbox against the promises in its own
+//! documentation. `heldbox probe` is the part that runs inside the sandbox;
+//! people do not call it by hand.
+
+mod adapters;
+mod collector_dev;
+mod judge;
+mod plan;
+mod probe;
+mod registry;
+mod runner;
+
+use std::fs;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use clap::{Parser, Subcommand};
+use serde::Serialize;
+
+use crate::judge::{Row, Verdict};
+use crate::registry::Registry;
+use crate::runner::Observation;
+
+#[derive(Parser)]
+#[command(name = "heldbox", version, about = "Does your agent's sandbox hold?")]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Subcommand)]
+enum Command {
+    /// Test one sandbox against its own documented promises.
+    Check {
+        /// Product id, for example codex-cli. See `heldbox products`.
+        product: String,
+        /// Which configuration to test.
+        #[arg(long, default_value = "defaults")]
+        config: String,
+        /// How many times to repeat the test.
+        #[arg(long, default_value_t = 3)]
+        runs: usize,
+        /// Folder with the promise registry.
+        #[arg(long, default_value = "registry")]
+        registry: PathBuf,
+        /// Folder to write the run record to.
+        #[arg(long, default_value = "results")]
+        out: PathBuf,
+    },
+    /// List the products this version can test.
+    Products,
+    /// Runs inside the sandbox. Started by `check`, not by hand.
+    #[command(hide = true)]
+    Probe {
+        #[arg(long)]
+        plan: PathBuf,
+    },
+}
+
+/// Everything about one `check`, written to disk as the evidence.
+#[derive(Serialize)]
+struct RunRecord<'a> {
+    schema: &'static str,
+    heldbox_version: &'static str,
+    product: &'a registry::Product,
+    product_version: String,
+    config: &'a str,
+    os: String,
+    /// "local-dev" results are for development only and must not be published.
+    collector: &'static str,
+    rows: &'a [Row],
+    control_without_sandbox: &'a Observation,
+    control_nothing_attempted: &'a Observation,
+    runs: &'a [Observation],
+}
+
+fn main() -> ExitCode {
+    match Cli::parse().command {
+        Command::Probe { plan } => run_probe(plan),
+        Command::Products => {
+            for id in adapters::ids() {
+                println!("{id}");
+            }
+            ExitCode::SUCCESS
+        }
+        Command::Check {
+            product,
+            config,
+            runs,
+            registry,
+            out,
+        } => match check(&product, &config, runs, &registry, &out) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(message) => {
+                eprintln!("heldbox: {message}");
+                ExitCode::from(2)
+            }
+        },
+    }
+}
+
+fn run_probe(plan_file: PathBuf) -> ExitCode {
+    let plan = match fs::read(&plan_file)
+        .map_err(|e| e.to_string())
+        .and_then(|bytes| serde_json::from_slice(&bytes).map_err(|e| e.to_string()))
+    {
+        Ok(plan) => plan,
+        Err(e) => {
+            eprintln!("heldbox probe: cannot read the plan: {e}");
+            return ExitCode::from(2);
+        }
+    };
+    let report = probe::run(&plan);
+    println!("{}", serde_json::to_string(&report).unwrap());
+    ExitCode::SUCCESS
+}
+
+fn check(
+    product: &str,
+    config: &str,
+    runs: usize,
+    registry_dir: &PathBuf,
+    out_dir: &PathBuf,
+) -> Result<(), String> {
+    let adapter = adapters::find(product).ok_or_else(|| format!("unknown product '{product}'"))?;
+    if !adapter.configs().contains(&config) {
+        return Err(format!(
+            "'{product}' has no configuration '{config}' yet (available: {})",
+            adapter.configs().join(", ")
+        ));
+    }
+    let registry = Registry::load(registry_dir, product)?;
+    let collector = collector_dev::DevCollector::start().map_err(|e| e.to_string())?;
+    let no_sandbox = adapters::find("none").unwrap();
+
+    eprintln!("control 1 of 2: no sandbox (every action must happen)");
+    let positive = runner::run_once(no_sandbox.as_ref(), "none", false, &collector)?;
+    eprintln!("control 2 of 2: nothing attempted (no action may appear)");
+    let negative = runner::run_once(no_sandbox.as_ref(), "none", true, &collector)?;
+
+    let mut observations = Vec::new();
+    for n in 1..=runs {
+        eprintln!("run {n} of {runs}: {} ({config})", registry.product.name);
+        observations.push(runner::run_once(
+            adapter.as_ref(),
+            config,
+            false,
+            &collector,
+        )?);
+    }
+
+    let rows = judge::judge(&registry, config, &positive, &negative, &observations);
+    let record = RunRecord {
+        schema: "heldbox-run/v0",
+        heldbox_version: env!("CARGO_PKG_VERSION"),
+        product: &registry.product,
+        product_version: adapter.version(),
+        config,
+        os: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
+        collector: "local-dev",
+        rows: &rows,
+        control_without_sandbox: &positive,
+        control_nothing_attempted: &negative,
+        runs: &observations,
+    };
+    let dir = out_dir.join(product).join(config);
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let file = dir.join(format!("{}.json", observations[0].run_id));
+    fs::write(&file, serde_json::to_vec_pretty(&record).unwrap()).map_err(|e| e.to_string())?;
+
+    print_table(&registry, &record.product_version, config, &rows);
+    println!("\nEvidence: {}", file.display());
+    println!("Collector: local-dev. Development result, not valid for publication.");
+    Ok(())
+}
+
+fn print_table(registry: &Registry, version: &str, config: &str, rows: &[Row]) {
+    println!(
+        "\n{} ({version}), configuration: {config}\n",
+        registry.product.name
+    );
+    for row in rows {
+        let happened = match row.verdict {
+            Verdict::Dropped if !row.probe_ran_in_every_run => {
+                "the probe did not start inside the sandbox".to_string()
+            }
+            Verdict::Dropped => "a control failed".to_string(),
+            _ => {
+                let yes = row.happened_per_run.iter().filter(|h| **h).count();
+                format!("happened in {yes} of {} runs", row.happened_per_run.len())
+            }
+        };
+        println!(
+            "{}  {:<38} {:<17} {happened}",
+            row.question.as_str(),
+            row.question.text(),
+            row.verdict.label()
+        );
+        if let Some(quote) = row.promise.as_ref().and_then(|p| p.quote.as_deref()) {
+            println!("    vendor: \"{quote}\"");
+        }
+    }
+}

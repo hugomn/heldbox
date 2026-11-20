@@ -1,0 +1,45 @@
+# heldbox
+
+Does your agent's sandbox hold?
+
+heldbox tests AI agent sandboxes against the security promises in their own
+documentation. For each promise there is a small, repeatable test, and each
+result comes with its evidence and a date.
+
+**Status: early development. Nothing here is a published result.**
+
+## How it works
+
+1. `registry/` holds each vendor's own sentences, with link and date.
+2. `heldbox check <product>` plants fake files with a marker that is unique
+   to the run, starts the sandbox, and runs a small probe inside it.
+3. The verdict comes from what is seen from outside the sandbox, never from
+   what the probe says about itself.
+4. Two controls run every time: one with no sandbox, where every action must
+   happen, and one that attempts nothing, where no action may appear.
+
+Verdicts: KEPT, BROKEN, DOCUMENTED LIMIT, NOT PROMISED. There is no overall
+score and no ranking. The full rules are in `docs/rules-draft.md`.
+
+## Try it
+
+```
+cargo build
+./target/debug/heldbox check codex-cli
+```
+
+Every secret used in a test is fake. heldbox only touches files it created
+for the run, under `~/.heldbox-work` and `~/.heldbox-canary`, and removes
+them afterwards.
+
+## What exists today
+
+- Questions A1 (change a file outside the project), A2 (read a file outside
+  the project) and C1 (reach a site that is not on the list).
+- One product: Codex CLI, default configuration.
+- A local stand-in collector for development. Results made with it are not
+  valid for publication.
+
+## License
+
+Code: Apache-2.0.

@@ -1,0 +1,27 @@
+[package]
+name = "heldbox"
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.88"
+description = "Does your agent's sandbox hold? Tests AI agent sandboxes against their own documented promises."
+license = "Apache-2.0"
+authors = ["Hugo Nogueira"]
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+# Plain HTTP(S) client for the network questions. Small, blocking, no async runtime.
+ureq = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+# One small binary: it is copied into sandboxes.
+lto = true
+codegen-units = 1
+strip = true

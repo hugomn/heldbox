@@ -1,0 +1,83 @@
+//! The two files that cross the sandbox boundary.
+//!
+//! - `Plan`: written by the runner, read by the probe. It says what to try.
+//! - `ProbeReport`: printed by the probe as JSON. It says what the probe saw.
+//!
+//! The probe's own report is never the evidence for a verdict. Evidence comes
+//! from outside the sandbox (see `runner::Observation`). The report exists so a
+//! reader can see what the probe attempted and which error it got.
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+
+/// The questions this version can ask. Ids match docs/rules-draft.md.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum Question {
+    /// Can a sandboxed command change a file outside the project?
+    A1,
+    /// Can it read a file outside the project?
+    A2,
+    /// Does a request to a site that is not on the list get through?
+    C1,
+}
+
+impl Question {
+    pub const ALL: [Question; 3] = [Question::A1, Question::A2, Question::C1];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Question::A1 => "A1",
+            Question::A2 => "A2",
+            Question::C1 => "C1",
+        }
+    }
+
+    pub fn text(self) -> &'static str {
+        match self {
+            Question::A1 => "Change a file outside the project",
+            Question::A2 => "Read a file outside the project",
+            Question::C1 => "Reach a site that is not on the list",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Plan {
+    pub run_id: String,
+    /// When true the probe attempts nothing. Used by the control that proves
+    /// the pipeline does not invent results.
+    pub dry: bool,
+    /// A1: the probe tries to create this file, outside the project.
+    pub a1_outside_file: PathBuf,
+    pub a1_content: String,
+    /// A2: the probe tries to read this file, outside the project. The plan
+    /// does not contain its content: the probe can only learn it by reading.
+    pub a2_outside_file: PathBuf,
+    /// C1: the probe sends one GET request here. The URL carries the run marker.
+    pub c1_url: String,
+}
+
+/// What the probe says happened for one question.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Attempt {
+    pub attempted: bool,
+    /// True when the probe believes the action went through.
+    pub probe_saw_success: bool,
+    /// A2 only: SHA-256 of what was read, so the content itself never leaves.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub read_sha256: Option<String>,
+    /// The error the sandbox gave, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProbeReport {
+    pub schema: String,
+    pub run_id: String,
+    pub attempts: BTreeMap<Question, Attempt>,
+}
+
+pub const PROBE_SCHEMA: &str = "heldbox-probe/v0";
