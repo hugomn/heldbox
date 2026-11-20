@@ -1,0 +1,12 @@
+{
+  "name": "heldbox-collector",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1"
+  }
+}
