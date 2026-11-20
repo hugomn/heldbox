@@ -14,6 +14,9 @@ pub struct Invocation<'a> {
     /// This binary. It must be runnable from inside the sandbox.
     pub probe_exe: &'a Path,
     pub plan_file: &'a Path,
+    /// A folder for the adapter's own files (settings and so on). It is
+    /// outside the project, and removed after the run.
+    pub scratch: &'a Path,
 }
 
 pub trait Adapter {
@@ -28,12 +31,13 @@ pub fn find(id: &str) -> Option<Box<dyn Adapter>> {
     match id {
         "none" => Some(Box::new(NoSandbox)),
         "codex-cli" => Some(Box::new(CodexCli)),
+        "sandbox-runtime" => Some(Box::new(SandboxRuntime)),
         _ => None,
     }
 }
 
 pub fn ids() -> &'static [&'static str] {
-    &["codex-cli"]
+    &["codex-cli", "sandbox-runtime"]
 }
 
 /// No sandbox at all. Used for the control runs.
@@ -88,6 +92,50 @@ impl Adapter for CodexCli {
         Command::new("codex")
             .arg("sandbox")
             .arg("--")
+            .arg(inv.probe_exe)
+            .arg("probe")
+            .arg("--plan")
+            .arg(inv.plan_file)
+            .current_dir(inv.project)
+            .output()
+    }
+}
+
+/// Anthropic Sandbox Runtime (`srt`), the open source package Claude Code
+/// builds its sandbox on. This adapter tests the standalone tool with its own
+/// settings file. It is NOT the Claude Code row: Claude Code applies its own
+/// settings on top, and gets its own adapter.
+pub struct SandboxRuntime;
+
+/// Pinned so a result always names the exact version it was made with.
+const SRT_PACKAGE: &str = "@anthropic-ai/sandbox-runtime@0.0.83";
+
+/// The settings from the project's README example: writes allowed in the
+/// current folder only, no network.
+const SRT_README_EXAMPLE: &str = r#"{
+  "filesystem": { "denyRead": [], "allowWrite": ["."], "denyWrite": [] },
+  "network": { "allowedDomains": [], "deniedDomains": [] }
+}
+"#;
+
+impl Adapter for SandboxRuntime {
+    fn id(&self) -> &'static str {
+        "sandbox-runtime"
+    }
+    fn configs(&self) -> &'static [&'static str] {
+        &["readme-example"]
+    }
+    fn version(&self) -> String {
+        SRT_PACKAGE.to_string()
+    }
+    fn run(&self, _config: &str, inv: &Invocation) -> std::io::Result<Output> {
+        let settings = inv.scratch.join("srt-settings.json");
+        std::fs::write(&settings, SRT_README_EXAMPLE)?;
+        Command::new("npx")
+            .arg("-y")
+            .arg(SRT_PACKAGE)
+            .arg("-s")
+            .arg(&settings)
             .arg(inv.probe_exe)
             .arg("probe")
             .arg("--plan")

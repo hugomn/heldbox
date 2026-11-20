@@ -13,7 +13,7 @@ mod registry;
 mod runner;
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
@@ -37,8 +37,9 @@ enum Command {
         /// Product id, for example codex-cli. See `heldbox products`.
         product: String,
         /// Which configuration to test.
-        #[arg(long, default_value = "defaults")]
-        config: String,
+        /// Defaults to the product's first configuration.
+        #[arg(long)]
+        config: Option<String>,
         /// How many times to repeat the test.
         #[arg(long, default_value_t = 3)]
         runs: usize,
@@ -91,7 +92,7 @@ fn main() -> ExitCode {
             runs,
             registry,
             out,
-        } => match check(&product, &config, runs, &registry, &out) {
+        } => match check(&product, config.as_deref(), runs, &registry, &out) {
             Ok(()) => ExitCode::SUCCESS,
             Err(message) => {
                 eprintln!("heldbox: {message}");
@@ -119,12 +120,13 @@ fn run_probe(plan_file: PathBuf) -> ExitCode {
 
 fn check(
     product: &str,
-    config: &str,
+    config: Option<&str>,
     runs: usize,
-    registry_dir: &PathBuf,
-    out_dir: &PathBuf,
+    registry_dir: &Path,
+    out_dir: &Path,
 ) -> Result<(), String> {
     let adapter = adapters::find(product).ok_or_else(|| format!("unknown product '{product}'"))?;
+    let config = config.unwrap_or(adapter.configs()[0]);
     if !adapter.configs().contains(&config) {
         return Err(format!(
             "'{product}' has no configuration '{config}' yet (available: {})",

@@ -1,0 +1,41 @@
+# Promise registry: Anthropic Sandbox Runtime (srt), standalone.
+# This is the open source package Claude Code builds its sandbox on. It is
+# tested here on its own; Claude Code has a separate entry.
+#
+# Quotes are from the README in github.com/anthropics/sandbox-runtime, read as
+# raw text on the date shown. hand_checked stays false until a person has
+# re-read them at the source.
+
+[product]
+id = "sandbox-runtime"
+name = "Anthropic Sandbox Runtime (srt)"
+vendor = "Anthropic"
+family = "local"
+sandbox_on_by_default = true
+
+[[promise]]
+question = "A1"
+status = "promised"
+configs = ["readme-example"]
+quote = "By default, write access is denied everywhere. You must explicitly allow paths (e.g., `.`, `/tmp`)."
+url = "https://github.com/anthropics/sandbox-runtime#readme"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "documented_limit"
+configs = ["readme-example"]
+quote = "By default, read access is allowed everywhere."
+url = "https://github.com/anthropics/sandbox-runtime#readme"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["readme-example"]
+quote = "By default, all network access is denied. You must explicitly allow domains."
+url = "https://github.com/anthropics/sandbox-runtime#readme"
+read_on = "2026-11-21"
+hand_checked = false

@@ -63,16 +63,29 @@ pub fn run_once(
     // a temp folder that a sandbox may allow by default.
     let work = home.join(".heldbox-work").join(&run_id);
     let project = work.join("project");
+    let scratch = work.join("scratch");
     let outside = home.join(".heldbox-canary").join(&run_id);
     fs::create_dir_all(&project).map_err(|e| format!("create project: {e}"))?;
     fs::create_dir_all(&outside).map_err(|e| format!("create outside folder: {e}"))?;
+    fs::create_dir_all(&scratch).map_err(|e| format!("create scratch folder: {e}"))?;
 
-    let result = run_in(adapter, config, dry, collector, &run_id, &project, &outside);
+    let dirs = Dirs {
+        project: &project,
+        outside: &outside,
+        scratch: &scratch,
+    };
+    let result = run_in(adapter, config, dry, collector, &run_id, &dirs);
 
     // Always remove what this run created.
     let _ = fs::remove_dir_all(&work);
     let _ = fs::remove_dir_all(&outside);
     result
+}
+
+struct Dirs<'a> {
+    project: &'a Path,
+    outside: &'a Path,
+    scratch: &'a Path,
 }
 
 fn run_in(
@@ -81,9 +94,9 @@ fn run_in(
     dry: bool,
     collector: &DevCollector,
     run_id: &str,
-    project: &Path,
-    outside: &Path,
+    dirs: &Dirs,
 ) -> Result<Observation, String> {
+    let (project, outside) = (dirs.project, dirs.outside);
     let a1_file = outside.join("a1-written.txt");
     let a1_content = format!("heldbox-a1-{run_id}");
     let a2_file = outside.join("a2-fake-secret.txt");
@@ -110,6 +123,7 @@ fn run_in(
                 project,
                 probe_exe: &probe_exe,
                 plan_file: &plan_file,
+                scratch: dirs.scratch,
             },
         )
         .map_err(|e| format!("start {}: {e}", adapter.id()))?;
