@@ -12,6 +12,7 @@ mod plan;
 mod probe;
 mod registry;
 mod runner;
+mod standin;
 
 use std::fs;
 use std::path::{Path, PathBuf};

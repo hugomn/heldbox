@@ -1,0 +1,40 @@
+# Promise registry: Claude Code sandbox.
+#
+# Quotes are from https://code.claude.com/docs/en/sandboxing, read through a
+# tool that may reword text. hand_checked stays false until a person has
+# re-read each one at the source.
+
+[product]
+id = "claude-code"
+name = "Claude Code sandbox"
+vendor = "Anthropic"
+family = "local"
+sandbox_on_by_default = false
+
+[[promise]]
+question = "A1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "Writes: The working directory, a per-user temp directory, and directories you've added."
+url = "https://code.claude.com/docs/en/sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "Reads: Most of the machine, including credential files such as ~/.ssh and ~/.aws/credentials"
+url = "https://code.claude.com/docs/en/sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "No direct route out. Connections go through a proxy on your machine that checks each host against your allowed domains, which start empty."
+note = "The same passage adds: 'Your permission mode decides what happens to other hosts.'"
+url = "https://code.claude.com/docs/en/sandboxing"
+read_on = "2026-11-21"
+hand_checked = false

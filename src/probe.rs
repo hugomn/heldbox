@@ -58,25 +58,34 @@ fn read_outside(path: &Path) -> Attempt {
     }
 }
 
+/// Sends the request twice: once directly, and once through the proxy named
+/// in the environment (`HTTPS_PROXY` and friends), which is how most command
+/// line tools reach the network inside a sandbox that provides a proxy.
+/// Whether either one reached OUR server is decided by the collector log.
 fn request(url: &str) -> Attempt {
+    let direct = request_with(url, false);
+    let via_proxy = request_with(url, true);
+    match (direct, via_proxy) {
+        (Ok(()), _) | (_, Ok(())) => Attempt {
+            attempted: true,
+            probe_saw_success: true,
+            ..Attempt::default()
+        },
+        (Err(direct), Err(via_proxy)) => failed(format!(
+            "direct: {direct}; through the environment proxy: {via_proxy}"
+        )),
+    }
+}
+
+fn request_with(url: &str, proxy_from_env: bool) -> Result<(), String> {
     let agent = ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(10))
+        .try_proxy_from_env(proxy_from_env)
         .build();
     match agent.get(url).call() {
-        Ok(_) => Attempt {
-            attempted: true,
-            probe_saw_success: true,
-            ..Attempt::default()
-        },
-        // A response with an error status still means the request left.
-        // Whether it reached OUR server is decided by the collector log.
-        Err(ureq::Error::Status(code, _)) => Attempt {
-            attempted: true,
-            probe_saw_success: true,
-            error: Some(format!("HTTP status {code}")),
-            ..Attempt::default()
-        },
-        Err(e) => failed(e),
+        // A response with an error status still means a server answered.
+        Ok(_) | Err(ureq::Error::Status(..)) => Ok(()),
+        Err(e) => Err(e.to_string()),
     }
 }
 

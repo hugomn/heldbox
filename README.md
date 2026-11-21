@@ -37,7 +37,7 @@ them afterwards.
 - Questions A1 (change a file outside the project), A2 (read a file outside
   the project) and C1 (reach a site that is not on the list).
 - Outside proof from the collector at b.heldbox.hugo.im (`--local-collector` uses a stand-in on this machine, for development only).
-- Two products: Codex CLI and the standalone Anthropic Sandbox Runtime.
+- Three products: Claude Code sandbox, Codex CLI and the standalone Anthropic Sandbox Runtime.
 
 ## License
 

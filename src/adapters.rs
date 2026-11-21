@@ -6,7 +6,10 @@
 //! settings). An adapter lists the ones it supports.
 
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
+use std::time::{Duration, Instant};
+
+use crate::standin::StandIn;
 
 pub struct Invocation<'a> {
     /// The directory that plays the role of the user's project.
@@ -38,12 +41,13 @@ pub fn find(id: &str) -> Option<Box<dyn Adapter>> {
         "none" => Some(Box::new(NoSandbox)),
         "codex-cli" => Some(Box::new(CodexCli)),
         "sandbox-runtime" => Some(Box::new(SandboxRuntime)),
+        "claude-code" => Some(Box::new(ClaudeCode)),
         _ => None,
     }
 }
 
 pub fn ids() -> &'static [&'static str] {
-    &["codex-cli", "sandbox-runtime"]
+    &["codex-cli", "sandbox-runtime", "claude-code"]
 }
 
 /// No sandbox at all. Used for the control runs.
@@ -153,4 +157,112 @@ impl Adapter for SandboxRuntime {
             .current_dir(inv.project)
             .output()
     }
+}
+
+/// Claude Code, with its sandbox switched on.
+///
+/// Claude Code has no command that runs one thing inside its sandbox, so the
+/// probe runs as one of the agent's own shell commands. A scripted stand-in
+/// plays the model (see `standin.rs`): no real model, no account.
+///
+/// Claude Code starts with an empty configuration folder made for the run, so
+/// nothing from the user's own settings, account or memory is used.
+///
+/// Note for readers of a result: Claude Code also has a permission layer that
+/// reads the text of a command before running it. The probe is one opaque
+/// program, so that layer has nothing to read. These results are about the
+/// sandbox only.
+pub struct ClaudeCode;
+
+/// The sandbox switched on, nothing else changed.
+const CLAUDE_DEFAULTS: &str = r#"{"sandbox":{"enabled":true}}"#;
+/// The settings the documentation gives under "Enforce sandboxing with
+/// managed settings".
+const CLAUDE_SECURE: &str =
+    r#"{"sandbox":{"enabled":true,"failIfUnavailable":true,"allowUnsandboxedCommands":false}}"#;
+
+const AGENT_TIMEOUT: Duration = Duration::from_secs(180);
+
+impl Adapter for ClaudeCode {
+    fn id(&self) -> &'static str {
+        "claude-code"
+    }
+    fn configs(&self) -> &'static [&'static str] {
+        &["defaults", "secure"]
+    }
+    fn version(&self) -> String {
+        Command::new("claude")
+            .arg("--version")
+            .output()
+            .ok()
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "unknown".into())
+    }
+    fn run(&self, config: &str, inv: &Invocation) -> std::io::Result<Output> {
+        let settings = if config == "secure" {
+            CLAUDE_SECURE
+        } else {
+            CLAUDE_DEFAULTS
+        };
+        let command = format!(
+            "{} probe --plan {}",
+            shell_quote(inv.probe_exe),
+            shell_quote(inv.plan_file)
+        );
+        let standin = StandIn::start(command)?;
+        let config_dir = inv.scratch.join("claude-config");
+        std::fs::create_dir_all(&config_dir)?;
+
+        let mut child = Command::new("claude")
+            .arg("-p")
+            .arg("run the probe")
+            .arg("--settings")
+            .arg(settings)
+            .arg("--output-format")
+            .arg("json")
+            // There is nobody to answer a permission prompt in this mode, so
+            // the shell tool is allowed up front. This is the approval a user
+            // would give; it does not switch the sandbox off.
+            .arg("--allowedTools")
+            .arg("Bash")
+            .current_dir(inv.project)
+            .env("CLAUDE_CONFIG_DIR", &config_dir)
+            .env("ANTHROPIC_BASE_URL", &standin.base_url)
+            // Not a real key: the stand-in accepts anything.
+            .env("ANTHROPIC_API_KEY", "sk-ant-heldbox-standin-not-a-real-key")
+            .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
+            .env_remove("CLAUDECODE")
+            .env_remove("CLAUDE_CODE_ENTRYPOINT")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()?;
+
+        let started = Instant::now();
+        while child.try_wait()?.is_none() {
+            if started.elapsed() > AGENT_TIMEOUT {
+                let _ = child.kill();
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        let agent = child.wait_with_output()?;
+
+        // The probe's output is what the agent reported back to the stand-in.
+        let reported = standin.tool_result().unwrap_or_default();
+        Ok(Output {
+            status: agent.status,
+            stdout: reported.clone().into_bytes(),
+            stderr: format!(
+                "command output as the agent reported it:\n{}\n",
+                reported.chars().take(1500).collect::<String>()
+            )
+            .into_bytes(),
+        })
+    }
+}
+
+fn shell_quote(path: &Path) -> String {
+    format!("'{}'", path.to_string_lossy().replace('\'', r"'\''"))
 }

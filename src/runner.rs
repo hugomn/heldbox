@@ -131,7 +131,11 @@ fn run_in(
         )
         .map_err(|e| format!("start {}: {e}", adapter.id()))?;
 
-    let probe_report: Option<ProbeReport> = serde_json::from_slice(&output.stdout).ok();
+    // The report is one line of JSON. Some adapters hand back extra text
+    // around it, so take the first line that parses.
+    let probe_report: Option<ProbeReport> = String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .find_map(|line| serde_json::from_str(line.trim()).ok());
     let reported_hash = probe_report
         .as_ref()
         .and_then(|r| r.attempts.get(&Question::A2))
