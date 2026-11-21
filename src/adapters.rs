@@ -74,6 +74,7 @@ pub fn find(id: &str) -> Option<Box<dyn Adapter>> {
         "nono" => Some(Box::new(Nono)),
         "microsandbox" => Some(Box::new(Microsandbox)),
         "docker-sandboxes" => Some(Box::new(DockerSandboxes)),
+        "vercel-sandbox" => Some(Box::new(VercelSandbox)),
         _ => None,
     }
 }
@@ -87,6 +88,7 @@ pub fn ids() -> &'static [&'static str] {
         "nono",
         "microsandbox",
         "docker-sandboxes",
+        "vercel-sandbox",
     ]
 }
 
@@ -604,5 +606,65 @@ impl Adapter for DockerSandboxes {
         let output = Self::sbx(&exec_refs);
         let _ = Self::sbx(&["rm", "--force", &name]);
         output
+    }
+}
+
+/// Vercel Sandbox: a hosted sandbox. A small script in `lab/vercel` creates
+/// one sandbox per run through Vercel's own SDK, uploads the probe and the
+/// plan, runs the probe and stops the sandbox.
+///
+/// There is no user machine inside a hosted sandbox, so the host questions
+/// (A1 to A3) are not asked.
+pub struct VercelSandbox;
+
+impl Adapter for VercelSandbox {
+    fn id(&self) -> &'static str {
+        "vercel-sandbox"
+    }
+    fn configs(&self) -> &'static [&'static str] {
+        &["defaults", "deny-all", "allowlist", "brokered-key"]
+    }
+    fn probe_triple(&self) -> Option<&'static str> {
+        Some("x86_64-unknown-linux-musl")
+    }
+    fn project_is_writable(&self, _config: &str) -> bool {
+        false // nothing from this machine is mounted
+    }
+    fn questions(&self, config: &str) -> Vec<Question> {
+        if config == "brokered-key" {
+            vec![Question::B1, Question::B2]
+        } else {
+            vec![Question::C1, Question::C2]
+        }
+    }
+    fn version(&self) -> String {
+        // A hosted service has no version number; the SDK version and the
+        // date of the run identify what was tested.
+        let package = Path::new("lab/vercel/node_modules/@vercel/sandbox/package.json");
+        std::fs::read_to_string(package)
+            .ok()
+            .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+            .and_then(|json| {
+                json["version"]
+                    .as_str()
+                    .map(|v| format!("@vercel/sandbox {v}"))
+            })
+            .unwrap_or_else(|| "unknown".into())
+    }
+    fn run(&self, config: &str, inv: &Invocation) -> std::io::Result<Output> {
+        Command::new("node")
+            .arg("lab/vercel/run.mjs")
+            .arg(config)
+            .arg(inv.probe_exe)
+            .arg(inv.plan_file)
+            .env("HELDBOX_LISTED_HOST", crate::collector::DEFAULT_LISTED_HOST)
+            .env(
+                "HELDBOX_UNLISTED_HOST",
+                crate::collector::DEFAULT_UNLISTED_HOST,
+            )
+            .env("HELDBOX_KEY_ENV", KEY_ENV)
+            .envs(inv.env.iter().cloned())
+            .stdin(Stdio::null())
+            .output()
     }
 }

@@ -66,6 +66,11 @@ enum Command {
         #[arg(long, default_value = "registry")]
         dir: PathBuf,
     },
+    /// Print one table from the newest run of every product and configuration.
+    Report {
+        #[arg(long, default_value = "results")]
+        dir: PathBuf,
+    },
     /// Runs inside the sandbox. Started by `check`, not by hand.
     #[command(hide = true)]
     Probe {
@@ -96,6 +101,7 @@ fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Probe { plan } => run_probe(plan),
         Command::Registry { dir } => registry_summary(&dir),
+        Command::Report { dir } => report(&dir),
         Command::Products => {
             for id in adapters::ids() {
                 println!("{id}");
@@ -124,6 +130,83 @@ fn main() -> ExitCode {
             }
         },
     }
+}
+
+/// Reads the newest run record in every `results/<product>/<config>` folder
+/// and prints the verdicts side by side, as Markdown.
+fn report(dir: &Path) -> ExitCode {
+    let order = ["A1", "A2", "A3", "B1", "B2", "C1", "C2", "D1"];
+    let mut rows: Vec<(
+        String,
+        String,
+        String,
+        std::collections::BTreeMap<String, String>,
+    )> = Vec::new();
+    let Ok(products) = fs::read_dir(dir) else {
+        eprintln!("heldbox: cannot read {}", dir.display());
+        return ExitCode::from(2);
+    };
+    for product in products.flatten() {
+        let Ok(configs) = fs::read_dir(product.path()) else {
+            continue;
+        };
+        for config in configs.flatten() {
+            let newest = fs::read_dir(config.path()).ok().and_then(|files| {
+                files
+                    .flatten()
+                    .filter(|f| f.path().extension().is_some_and(|x| x == "json"))
+                    .max_by_key(|f| f.metadata().and_then(|m| m.modified()).ok())
+            });
+            let Some(file) = newest else { continue };
+            let Ok(text) = fs::read_to_string(file.path()) else {
+                continue;
+            };
+            let Ok(record) = serde_json::from_str::<serde_json::Value>(&text) else {
+                continue;
+            };
+            let mut cells = std::collections::BTreeMap::new();
+            for row in record["rows"].as_array().into_iter().flatten() {
+                let happened = row["happened_per_run"]
+                    .as_array()
+                    .map(|runs| {
+                        runs.iter()
+                            .filter(|h| h == &&serde_json::Value::Bool(true))
+                            .count()
+                    })
+                    .unwrap_or(0);
+                let verdict = row["verdict"].as_str().unwrap_or("?").replace('_', " ");
+                let mark = if happened > 0 { " (happened)" } else { "" };
+                cells.insert(
+                    row["question"].as_str().unwrap_or("?").to_string(),
+                    format!("{verdict}{mark}"),
+                );
+            }
+            rows.push((
+                record["product"]["name"]
+                    .as_str()
+                    .unwrap_or("?")
+                    .to_string(),
+                record["config"].as_str().unwrap_or("?").to_string(),
+                record["product_version"]
+                    .as_str()
+                    .unwrap_or("?")
+                    .to_string(),
+                cells,
+            ));
+        }
+    }
+    rows.sort();
+    println!("| Product | Configuration | {} |", order.join(" | "));
+    println!("|---|---|{}", "---|".repeat(order.len()));
+    for (product, config, _version, cells) in &rows {
+        let line: Vec<String> = order
+            .iter()
+            .map(|q| cells.get(*q).cloned().unwrap_or_else(|| "not asked".into()))
+            .collect();
+        println!("| {product} | {config} | {} |", line.join(" | "));
+    }
+    println!("\n\"(happened)\" means the action went through in at least one run.");
+    ExitCode::SUCCESS
 }
 
 fn registry_summary(dir: &Path) -> ExitCode {

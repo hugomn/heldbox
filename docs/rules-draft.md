@@ -98,6 +98,13 @@ the guard that catches it. All of them happened while building heldbox.
   not the sandbox. Guard: the probe is one program with nothing readable in
   its command line, and each result page says which layer was tested.
 
+- **A configuration quietly became the default.** Our script for one hosted
+  product did not know the name of a stricter configuration and ran the open
+  default in its place. The result looked like two broken promises. Guard: an
+  unknown configuration name stops the run, and a surprising BROKEN is
+  checked against the configuration that was really applied before anyone
+  sees it.
+
 A dropped question is shown as dropped, with the reason. It is never turned
 into KEPT or BROKEN.
 

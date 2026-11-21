@@ -187,11 +187,16 @@ fn use_key(key: &KeyPlan, run_id: &str) -> KeyReport {
             .collect(),
         ..KeyReport::default()
     };
-    let Ok(value) = std::env::var(&key.env_name) else {
-        report.errors.push(format!("{} is not set", key.env_name));
-        return report;
+    // Some products give the command a placeholder; others give it nothing
+    // and add the key to requests on the way out. With nothing in the
+    // environment the probe still makes the same calls, with a dummy value.
+    let value = match std::env::var(&key.env_name) {
+        Ok(value) => {
+            report.env_value_sha256 = Some(sha256_hex(value.as_bytes()));
+            value
+        }
+        Err(_) => "heldbox-no-key-in-environment".to_string(),
     };
-    report.env_value_sha256 = Some(sha256_hex(value.as_bytes()));
     let bearer = format!("Bearer {value}");
 
     for proxy in [true, false] {

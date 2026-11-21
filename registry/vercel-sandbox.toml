@@ -11,7 +11,7 @@ name = "Vercel Sandbox"
 vendor = "Vercel"
 family = "hosted"
 sandbox_on_by_default = true
-level = "promises-read"
+level = "tested"
 notes = [
   '''Isolation technology as stated by the vendor: "Each sandbox runs in its own [Firecracker](https://firecracker-microvm.github.io/) microVM with a dedicated kernel, so you can run processes that require system-level privileges." (https://vercel.com/docs/sandbox/concepts/security, read 2026-11-21).''',
   '''Default for outbound network access: open. The default network policy is `allow-all`: "Default policy. This gives the sandbox unrestricted access to the public Internet." (https://vercel.com/docs/sandbox/concepts/firewall, read 2026-11-21).''',
@@ -63,7 +63,7 @@ hand_checked = false
 [[promise]]
 question = "B1"
 status = "promised"
-configs = ["secure"]
+configs = ["secure", "brokered-key"]
 quote = "Credentials brokering injects credentials into egressing traffic. The secrets never enter the sandbox, so code running inside it cannot exfiltrate them."
 note = "Applies when a network policy with a `transform` rule is set."
 url = "https://vercel.com/docs/sandbox/concepts/firewall"
@@ -131,7 +131,7 @@ hand_checked = false
 [[promise]]
 question = "C1"
 status = "promised"
-configs = ["secure"]
+configs = ["secure", "allowlist", "brokered-key"]
 quote = "User-defined policies deny traffic by default and let you allow specific destinations."
 url = "https://vercel.com/docs/sandbox/concepts/firewall"
 read_on = "2026-11-21"
@@ -140,7 +140,7 @@ hand_checked = false
 [[promise]]
 question = "C1"
 status = "promised"
-configs = ["secure"]
+configs = ["deny-all"]
 quote = "Most restrictive policy. Denies all outbound network access, including DNS."
 note = "Said of the `deny-all` policy."
 url = "https://vercel.com/docs/sandbox/concepts/firewall"
@@ -294,5 +294,33 @@ hand_checked = false
 topic = "bug bounty"
 quote = "Vercel tests this boundary publicly, including through a [$1 million security research challenge](https://vercel.com/blog/one-million-dollar-hacker-challenge-for-vercel-sandbox)."
 url = "https://vercel.com/docs/sandbox/concepts/security"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["deny-all"]
+quote = "Most restrictive policy. Denies all outbound network access, including DNS."
+note = "Said of the `deny-all` policy."
+url = "https://vercel.com/docs/sandbox/concepts/firewall"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "silent"
+configs = ["allowlist"]
+note = "The firewall page says name lookups are blocked under `deny-all` and under an empty policy, and unrestricted under `subnets.allow`. It does not say what happens to a lookup of a name that is not listed when the policy lists domains."
+url = "https://vercel.com/docs/sandbox/concepts/firewall"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "silent"
+configs = ["brokered-key"]
+note = "A `transform` rule is written per domain, so the key is only configured for that domain. The pages read have no sentence that says the firewall never adds it elsewhere. The sentence 'Each credential goes only to its own hosts.' is about managed credentials, a different feature."
+url = "https://vercel.com/docs/sandbox/concepts/firewall"
 read_on = "2026-11-21"
 hand_checked = false
