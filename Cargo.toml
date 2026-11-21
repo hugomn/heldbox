@@ -16,6 +16,12 @@ sha2 = "0.10"
 toml = { version = "0.8", default-features = false, features = ["parse"] }
 # Plain HTTP(S) client for the network questions. Small, blocking, no async runtime.
 ureq = "2"
+# The probe trusts the same extra certificate files other command line tools
+# do (SSL_CERT_FILE and friends), so it behaves like a real tool behind a
+# proxy that inspects traffic.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pemfile = "2"
+webpki-roots = "0.26"
 
 [dev-dependencies]
 tempfile = "3"

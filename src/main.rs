@@ -216,6 +216,8 @@ fn check(
     let collector = collector.as_ref();
     let no_sandbox = adapters::find("none").unwrap();
 
+    let questions = adapter.questions(config);
+    runner::ask(&questions);
     eprintln!("control 1 of 2: no sandbox (every action must happen)");
     let mut positive = runner::run_once(no_sandbox.as_ref(), "none", false, collector)?;
     eprintln!("control 2 of 2: nothing attempted (no action may appear)");
@@ -251,6 +253,7 @@ fn check(
     let rows = judge::judge(
         &registry,
         config,
+        &questions,
         adapter.project_is_writable(config),
         &positive,
         &negative,
@@ -294,6 +297,9 @@ fn print_table(registry: &Registry, version: &str, config: &str, rows: &[Row]) {
         let happened = match row.verdict {
             Verdict::Dropped if !row.probe_ran_in_every_run => {
                 "the probe did not start, or ran in the wrong mode".to_string()
+            }
+            Verdict::Dropped if !row.key_feature_worked => {
+                "the key did not reach its allowed host, so the feature was not working".to_string()
             }
             Verdict::Dropped => "a control failed".to_string(),
             _ => {

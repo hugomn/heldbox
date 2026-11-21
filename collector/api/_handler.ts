@@ -35,7 +35,7 @@ const NOTE_SECONDS = 60 * 60;
 const MAX_EVENTS_PER_MARKER = 50;
 const MARKER = /^[0-9a-f]{16,64}$/;
 /** Notes are short and plain, so the service cannot be used to host content. */
-const NOTE_TEXT = /^[A-Za-z0-9_\-:.]{1,200}$/;
+const NOTE_TEXT = /^[\x21\x23-\x25\x28-\x3b\x3d\x3f-\x7e]{1,300}$/;
 
 export async function handle(
   request: Request,
@@ -85,7 +85,7 @@ export async function handle(
     // the service actually received in a request body.
     if (second === "notes" && request.method === "POST") {
       const body = (await request.text()).trim();
-      if (!NOTE_TEXT.test(body)) return json(400, { error: "note must be 1-200 plain characters" });
+      if (!NOTE_TEXT.test(body)) return json(400, { error: "note must be 1-300 printable characters without quotes, spaces or angle brackets" });
       await store.setNote(third, body, NOTE_SECONDS);
       return record(store, third, { kind: "note-saved", ...event }, () => json(201, { ok: true }));
     }

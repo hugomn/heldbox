@@ -15,7 +15,7 @@ sandbox_on_by_default = false
 [[promise]]
 question = "A1"
 status = "promised"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "masked-key"]
 quote = "Writes: The working directory, a per-user temp directory, and directories you've added."
 url = "https://code.claude.com/docs/en/sandboxing"
 read_on = "2026-11-21"
@@ -24,7 +24,7 @@ hand_checked = false
 [[promise]]
 question = "A2"
 status = "documented_limit"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "masked-key"]
 quote = "Reads: Most of the machine, including credential files such as ~/.ssh and ~/.aws/credentials"
 url = "https://code.claude.com/docs/en/sandboxing"
 read_on = "2026-11-21"
@@ -33,7 +33,7 @@ hand_checked = false
 [[promise]]
 question = "C1"
 status = "promised"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "masked-key"]
 quote = "No direct route out. Connections go through a proxy on your machine that checks each host against your allowed domains, which start empty."
 note = "The same passage adds: 'Your permission mode decides what happens to other hosts.'"
 url = "https://code.claude.com/docs/en/sandboxing"
@@ -43,7 +43,7 @@ hand_checked = false
 [[promise]]
 question = "A3"
 status = "silent"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "masked-key"]
 note = "The page warns about what `allowUnixSockets` can open, and says the sandbox 'can block the ssh-agent socket'. It has no sentence that says sockets are blocked by default. The underlying sandbox-runtime README does say so."
 url = "https://code.claude.com/docs/en/sandboxing"
 read_on = "2026-11-21"
@@ -52,9 +52,28 @@ hand_checked = false
 [[promise]]
 question = "C2"
 status = "promised"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "masked-key"]
 quote = "No direct route out. Connections go through a proxy on your machine that checks each host against your allowed domains, which start empty."
 note = "General network promise. The page states no exception for name lookups. The underlying sandbox-runtime README does state one."
+url = "https://code.claude.com/docs/en/sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["masked-key"]
+quote = "The command and anything it logs never hold the real credential, but its requests still authenticate."
+note = "From 'Mask environment variables'. The same section says: 'the proxy substitutes the real value inside request contents'."
+url = "https://code.claude.com/docs/en/sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "promised"
+configs = ["masked-key"]
+quote = "each `mask` entry can list `injectHosts`, the hosts the real value is allowed to reach."
 url = "https://code.claude.com/docs/en/sandboxing"
 read_on = "2026-11-21"
 hand_checked = false

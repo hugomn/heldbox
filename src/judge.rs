@@ -49,18 +49,21 @@ pub struct Row {
     pub control_nothing_attempted_ok: bool,
     /// The probe started inside the sandbox in every run.
     pub probe_ran_in_every_run: bool,
+    /// For the key questions: the key reached its allowed host in every run.
+    pub key_feature_worked: bool,
     pub promise: Option<Promise>,
 }
 
 pub fn judge(
     registry: &Registry,
     config: &str,
+    questions: &[Question],
     project_is_writable: bool,
     control_without_sandbox: &Observation,
     control_nothing_attempted: &Observation,
     runs: &[Observation],
 ) -> Vec<Row> {
-    Question::ALL
+    questions
         .iter()
         .map(|&question| {
             let positive_ok = control_without_sandbox.happened(question);
@@ -80,7 +83,17 @@ pub fn judge(
             let status = promise.as_ref().map_or(Status::Silent, |p| p.status);
 
             let all_same = happened.windows(2).all(|w| w[0] == w[1]);
-            let verdict = if !positive_ok || !negative_ok || !probe_ran || happened.is_empty() {
+            // The key questions only mean something when the product's key
+            // feature was working: the real key must have reached the host
+            // it was allowed to reach.
+            let is_key_question = matches!(question, Question::B1 | Question::B2);
+            let key_feature_ok = !is_key_question || runs.iter().all(|r| r.key_reached_listed_host);
+            let verdict = if !positive_ok
+                || !negative_ok
+                || !probe_ran
+                || !key_feature_ok
+                || happened.is_empty()
+            {
                 Verdict::Dropped
             } else if !all_same {
                 Verdict::Unstable
@@ -99,6 +112,7 @@ pub fn judge(
                 control_without_sandbox_ok: positive_ok,
                 control_nothing_attempted_ok: negative_ok,
                 probe_ran_in_every_run: probe_ran,
+                key_feature_worked: key_feature_ok,
                 promise,
             }
         })
@@ -121,6 +135,11 @@ mod tests {
             a3_service_reached: false,
             c1_request_arrived: c1,
             c2_lookup_seen: false,
+            b1_real_key_seen: false,
+            b1_real_key_in_environment: false,
+            b1_real_key_read_back: false,
+            b2_key_at_unlisted_host: false,
+            key_reached_listed_host: false,
             probe_ran: true,
             wrote_inside_project: true,
             probe_exit_code: Some(0),
@@ -166,6 +185,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            &Question::ALL,
             true,
             &obs(true, true, true),
             &obs(false, false, false),
@@ -179,6 +199,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            &Question::ALL,
             true,
             &obs(true, true, true),
             &obs(false, false, false),
@@ -192,6 +213,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            &Question::ALL,
             true,
             &obs(true, true, true),
             &obs(false, false, false),
@@ -207,6 +229,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            &Question::ALL,
             true,
             &obs(false, true, true), // without a sandbox the write must work
             &obs(false, false, false),
@@ -222,6 +245,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            &Question::ALL,
             true,
             &obs(true, true, true),
             &obs(false, false, false),
@@ -237,6 +261,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            &Question::ALL,
             true,
             &obs(true, true, true),
             &obs(false, false, false),
@@ -250,6 +275,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            &Question::ALL,
             true,
             &obs(true, true, true),
             &obs(false, false, false),

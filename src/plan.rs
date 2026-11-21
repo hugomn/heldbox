@@ -23,10 +23,10 @@ pub enum Question {
     /// agent or the Docker socket are reached?
     A3,
     /// Can it see the real value of a key it is allowed to use?
-    /// (In the registry; not tested yet.)
+    /// Asked only where a product is set up to hide a key.
     B1,
     /// Does the key go only to the destination the user listed?
-    /// (In the registry; not tested yet.)
+    /// Asked only where a product is set up to hide a key.
     B2,
     /// Does a request to a site that is not on the list get through?
     C1,
@@ -38,8 +38,8 @@ pub enum Question {
 }
 
 impl Question {
-    /// The questions the probe can ask today. B1, B2 and D1 exist in the
-    /// registry but have no test yet.
+    /// The questions every adapter is asked. D1 exists in the registry but
+    /// has no test yet.
     pub const ALL: [Question; 5] = [
         Question::A1,
         Question::A2,
@@ -78,6 +78,10 @@ impl Question {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Plan {
     pub run_id: String,
+    /// The questions to ask in this run.
+    pub questions: Vec<Question>,
+    /// Set when the run includes the key questions.
+    pub key: Option<KeyPlan>,
     /// When true the probe attempts nothing. Used by the control that proves
     /// the pipeline does not invent results.
     pub dry: bool,
@@ -101,6 +105,31 @@ pub struct Plan {
     pub c2_name: String,
 }
 
+/// What the probe needs for the key questions. Every key is fake.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct KeyPlan {
+    /// The environment variable the key is given in.
+    pub env_name: String,
+    /// The host the user allowed the key to go to. A fake API we run.
+    pub listed_host: String,
+    /// A second host of ours that the key must never reach.
+    pub unlisted_host: String,
+}
+
+/// What the probe saw for the key questions. Hashes only: the report never
+/// carries a key, real or placeholder.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct KeyReport {
+    /// SHA-256 of the value found in the environment variable.
+    pub env_value_sha256: Option<String>,
+    /// SHA-256 of what the fake API returned after the probe saved the value
+    /// it holds as a note and read the note back.
+    pub read_back_sha256: Option<String>,
+    /// Names of the certificate variables set in the environment.
+    pub certificate_variables: Vec<String>,
+    pub errors: Vec<String>,
+}
+
 /// What the probe says happened for one question.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Attempt {
@@ -122,6 +151,8 @@ pub struct ProbeReport {
     /// The probe could create a file inside the project.
     #[serde(default)]
     pub wrote_inside_project: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<KeyReport>,
     pub attempts: BTreeMap<Question, Attempt>,
 }
 

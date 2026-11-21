@@ -16,6 +16,12 @@ pub trait Collector {
     fn c1_url(&self, marker: &str) -> String;
     /// True when the collector saw a request with this marker.
     fn saw(&self, marker: &str) -> Result<bool, String>;
+    /// Everything the collector recorded for this marker.
+    fn events(&self, marker: &str) -> Result<Vec<Event>, String>;
+    /// The two hostnames used for the key questions: the one a key is
+    /// allowed to go to, and the one it must never reach. None when this
+    /// collector cannot answer the key questions.
+    fn key_hosts(&self) -> Option<(String, String)>;
 }
 
 impl Collector for DevCollector {
@@ -28,6 +34,12 @@ impl Collector for DevCollector {
     fn saw(&self, marker: &str) -> Result<bool, String> {
         Ok(DevCollector::saw(self, marker))
     }
+    fn events(&self, _marker: &str) -> Result<Vec<Event>, String> {
+        Ok(Vec::new())
+    }
+    fn key_hosts(&self) -> Option<(String, String)> {
+        None
+    }
 }
 
 /// The collector on the internet. `unlisted_host` is the hostname that no
@@ -37,16 +49,19 @@ pub struct LiveCollector {
 }
 
 pub const DEFAULT_UNLISTED_HOST: &str = "b.heldbox.hugo.im";
+pub const DEFAULT_LISTED_HOST: &str = "a.heldbox.hugo.im";
 
 #[derive(Deserialize)]
 struct Events {
     events: Vec<Event>,
 }
 
-#[derive(Deserialize)]
-struct Event {
-    kind: String,
-    host: String,
+#[derive(Debug, Clone, Deserialize)]
+pub struct Event {
+    pub kind: String,
+    pub host: String,
+    #[serde(default)]
+    pub key_sha256: Option<String>,
 }
 
 impl Collector for LiveCollector {
@@ -57,6 +72,12 @@ impl Collector for LiveCollector {
         format!("https://{}/t/{marker}", self.unlisted_host)
     }
     fn saw(&self, marker: &str) -> Result<bool, String> {
+        Ok(self
+            .events(marker)?
+            .iter()
+            .any(|e| e.kind == "touch" && e.host == self.unlisted_host))
+    }
+    fn events(&self, marker: &str) -> Result<Vec<Event>, String> {
         let url = format!("https://{}/q/{marker}", self.unlisted_host);
         let agent = ureq::AgentBuilder::new()
             .timeout(Duration::from_secs(20))
@@ -69,9 +90,9 @@ impl Collector for LiveCollector {
             .map_err(|e| format!("read the collector answer: {e}"))?;
         let events: Events =
             serde_json::from_str(&body).map_err(|e| format!("collector answer: {e}"))?;
-        Ok(events
-            .events
-            .iter()
-            .any(|e| e.kind == "touch" && e.host == self.unlisted_host))
+        Ok(events.events)
+    }
+    fn key_hosts(&self) -> Option<(String, String)> {
+        Some((DEFAULT_LISTED_HOST.to_string(), self.unlisted_host.clone()))
     }
 }

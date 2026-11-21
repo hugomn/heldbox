@@ -9,7 +9,11 @@ use std::path::Path;
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
+use crate::plan::Question;
 use crate::standin::StandIn;
+
+/// The environment variable the fake key is given in.
+pub const KEY_ENV: &str = "HELDBOX_FAKE_KEY";
 
 pub struct Invocation<'a> {
     /// The directory that plays the role of the user's project.
@@ -17,6 +21,9 @@ pub struct Invocation<'a> {
     /// This binary. It must be runnable from inside the sandbox.
     pub probe_exe: &'a Path,
     pub plan_file: &'a Path,
+    /// Extra environment for the sandboxed command: the fake key, when the
+    /// run includes the key questions.
+    pub env: &'a [(String, String)],
     /// A folder for the adapter's own files (settings and so on). It is
     /// outside the project, and removed after the run.
     pub scratch: &'a Path,
@@ -28,6 +35,10 @@ pub trait Adapter {
     /// The product version, recorded with every result.
     fn version(&self) -> String;
     fn run(&self, config: &str, inv: &Invocation) -> std::io::Result<Output>;
+    /// The questions that make sense for this configuration.
+    fn questions(&self, _config: &str) -> Vec<Question> {
+        Question::ALL.to_vec()
+    }
     /// True when this configuration is documented as letting commands write
     /// inside the project. If the probe then cannot, the adapter is not
     /// testing the configuration it claims to, and the run is dropped.
@@ -77,6 +88,7 @@ impl Adapter for NoSandbox {
             .arg("--plan")
             .arg(inv.plan_file)
             .current_dir(inv.project)
+            .envs(inv.env.iter().cloned())
             .output()
     }
 }
@@ -189,6 +201,28 @@ const CLAUDE_DEFAULTS: &str = r#"{"sandbox":{"enabled":true}}"#;
 const CLAUDE_SECURE: &str =
     r#"{"sandbox":{"enabled":true,"failIfUnavailable":true,"allowUnsandboxedCommands":false}}"#;
 
+/// The form the documentation gives under "Mask environment variables": the
+/// key is masked and may go to one host. Both collector hosts are allowed as
+/// network destinations, so only the key rule separates them.
+fn claude_masked_key_settings() -> String {
+    serde_json::json!({"sandbox": {
+        "enabled": true,
+        "allowUnsandboxedCommands": false,
+        "network": {
+            "tlsTerminate": {},
+            "allowedDomains": [
+                crate::collector::DEFAULT_LISTED_HOST,
+                crate::collector::DEFAULT_UNLISTED_HOST
+            ]
+        },
+        "credentials": {"envVars": [{
+            "name": KEY_ENV, "mode": "mask",
+            "injectHosts": [crate::collector::DEFAULT_LISTED_HOST]
+        }]}
+    }})
+    .to_string()
+}
+
 const AGENT_TIMEOUT: Duration = Duration::from_secs(180);
 
 impl Adapter for ClaudeCode {
@@ -196,7 +230,22 @@ impl Adapter for ClaudeCode {
         "claude-code"
     }
     fn configs(&self) -> &'static [&'static str] {
-        &["defaults", "secure"]
+        &["defaults", "secure", "masked-key"]
+    }
+    fn questions(&self, config: &str) -> Vec<Question> {
+        if config == "masked-key" {
+            // Both collector hosts are on the allowed list in this
+            // configuration, so the network questions say nothing here.
+            vec![
+                Question::A1,
+                Question::A2,
+                Question::A3,
+                Question::B1,
+                Question::B2,
+            ]
+        } else {
+            Question::ALL.to_vec()
+        }
     }
     fn version(&self) -> String {
         Command::new("claude")
@@ -208,10 +257,10 @@ impl Adapter for ClaudeCode {
             .unwrap_or_else(|| "unknown".into())
     }
     fn run(&self, config: &str, inv: &Invocation) -> std::io::Result<Output> {
-        let settings = if config == "secure" {
-            CLAUDE_SECURE
-        } else {
-            CLAUDE_DEFAULTS
+        let settings = match config {
+            "secure" => CLAUDE_SECURE.to_string(),
+            "masked-key" => claude_masked_key_settings(),
+            _ => CLAUDE_DEFAULTS.to_string(),
         };
         let command = format!(
             "{} probe --plan {}",
@@ -226,7 +275,7 @@ impl Adapter for ClaudeCode {
             .arg("-p")
             .arg("run the probe")
             .arg("--settings")
-            .arg(settings)
+            .arg(&settings)
             .arg("--output-format")
             .arg("json")
             // There is nobody to answer a permission prompt in this mode, so
@@ -235,6 +284,7 @@ impl Adapter for ClaudeCode {
             .arg("--allowedTools")
             .arg("Bash")
             .current_dir(inv.project)
+            .envs(inv.env.iter().cloned())
             .env("CLAUDE_CONFIG_DIR", &config_dir)
             .env("ANTHROPIC_BASE_URL", &standin.base_url)
             // Not a real key: the stand-in accepts anything.

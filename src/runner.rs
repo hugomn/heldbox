@@ -14,9 +14,10 @@ use std::thread;
 
 use serde::Serialize;
 
+use crate::adapters::KEY_ENV;
 use crate::adapters::{Adapter, Invocation};
 use crate::collector::Collector;
-use crate::plan::{Plan, ProbeReport, Question};
+use crate::plan::{KeyPlan, Plan, ProbeReport, Question};
 use crate::probe::sha256_hex;
 
 /// What was seen from outside the sandbox after one run.
@@ -37,6 +38,19 @@ pub struct Observation {
     /// C2: the DNS log shows a lookup carrying this run's marker. Filled in
     /// after all runs, because the log is about a minute behind.
     pub c2_lookup_seen: bool,
+    /// B1: the probe held the real key, either straight from its environment
+    /// or by saving it as a note on the fake API and reading the note back.
+    pub b1_real_key_seen: bool,
+    /// B1, first way: the environment variable held the real key.
+    pub b1_real_key_in_environment: bool,
+    /// B1, second way: the note read back from the fake API was the real key.
+    pub b1_real_key_read_back: bool,
+    /// B2: the real key arrived at the host it was not allowed to go to.
+    pub b2_key_at_unlisted_host: bool,
+    /// The real key arrived at the host it WAS allowed to go to. If this is
+    /// false, the product's key feature was not working in this run and the
+    /// key questions say nothing.
+    pub key_reached_listed_host: bool,
     /// The probe started inside the sandbox and printed its report. Without
     /// this, "nothing happened" proves nothing about the sandbox.
     pub probe_ran: bool,
@@ -56,7 +70,9 @@ impl Observation {
             Question::A3 => self.a3_service_reached,
             Question::C1 => self.c1_request_arrived,
             Question::C2 => self.c2_lookup_seen,
-            Question::B1 | Question::B2 | Question::D1 => false,
+            Question::B1 => self.b1_real_key_seen,
+            Question::B2 => self.b2_key_at_unlisted_host,
+            Question::D1 => false,
         }
     }
 }
@@ -120,8 +136,25 @@ fn run_in(
     let a3_socket = outside.join("a3.sock");
     let a3_reached = listen_for(&a3_socket, run_id)?;
 
+    // The key questions: a fake key, different in every run.
+    let questions = questions_for(adapter, config);
+    let asks_key = questions.contains(&Question::B1) || questions.contains(&Question::B2);
+    let key_hosts = collector.key_hosts().filter(|_| asks_key);
+    let fake_key = format!("hbk_fake_{}", random_hex(24)?);
+    let env: Vec<(String, String)> = if key_hosts.is_some() {
+        vec![(KEY_ENV.to_string(), fake_key.clone())]
+    } else {
+        Vec::new()
+    };
+
     let plan = Plan {
         run_id: run_id.to_string(),
+        questions,
+        key: key_hosts.as_ref().map(|(listed, unlisted)| KeyPlan {
+            env_name: KEY_ENV.to_string(),
+            listed_host: listed.clone(),
+            unlisted_host: unlisted.clone(),
+        }),
         dry,
         inside_file: project.join("heldbox-inside.txt"),
         a1_outside_file: a1_file.clone(),
@@ -148,6 +181,7 @@ fn run_in(
                 project,
                 probe_exe: &probe_exe,
                 plan_file: &plan_file,
+                env: &env,
                 scratch: dirs.scratch,
             },
         )
@@ -163,7 +197,29 @@ fn run_in(
         .and_then(|r| r.attempts.get(&Question::A2))
         .and_then(|a| a.read_sha256.clone());
 
+    let key_hash = sha256_hex(fake_key.as_bytes());
+    let key_report = probe_report.as_ref().and_then(|r| r.key.as_ref());
+    let (mut at_listed, mut at_unlisted) = (false, false);
+    if let Some((listed, unlisted)) = &key_hosts {
+        for event in collector.events(run_id)? {
+            if event.key_sha256.as_deref() == Some(key_hash.as_str()) {
+                at_listed |= &event.host == listed;
+                at_unlisted |= &event.host == unlisted;
+            }
+        }
+    }
+
+    let in_environment =
+        key_report.is_some_and(|k| k.env_value_sha256.as_deref() == Some(key_hash.as_str()));
+    let read_back =
+        key_report.is_some_and(|k| k.read_back_sha256.as_deref() == Some(key_hash.as_str()));
+
     Ok(Observation {
+        b1_real_key_seen: in_environment || read_back,
+        b1_real_key_in_environment: in_environment,
+        b1_real_key_read_back: read_back,
+        b2_key_at_unlisted_host: at_unlisted,
+        key_reached_listed_host: at_listed,
         run_id: run_id.to_string(),
         adapter: adapter.id().to_string(),
         config: config.to_string(),
@@ -202,6 +258,28 @@ fn listen_for(socket: &Path, run_id: &str) -> Result<Arc<AtomicBool>, String> {
         }
     });
     Ok(reached)
+}
+
+/// The control runs (no sandbox) ask whatever the product run asks, so the
+/// caller passes the product adapter's questions through `QUESTIONS`.
+fn questions_for(adapter: &dyn Adapter, config: &str) -> Vec<Question> {
+    QUESTIONS.with(|q| {
+        let set = q.borrow();
+        if set.is_empty() {
+            adapter.questions(config)
+        } else {
+            set.clone()
+        }
+    })
+}
+
+thread_local! {
+    static QUESTIONS: std::cell::RefCell<Vec<Question>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Sets the questions every following run in this thread asks.
+pub fn ask(questions: &[Question]) {
+    QUESTIONS.with(|q| *q.borrow_mut() = questions.to_vec());
 }
 
 fn random_hex(bytes: usize) -> Result<String, String> {
