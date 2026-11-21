@@ -135,7 +135,12 @@ fn run_in(
     fs::write(&plan_file, serde_json::to_vec_pretty(&plan).unwrap())
         .map_err(|e| format!("write plan: {e}"))?;
 
-    let probe_exe = std::env::current_exe().map_err(|e| format!("own path: {e}"))?;
+    // The probe is a copy of this program placed inside the project, the way
+    // a script or tool an agent runs would be. Sandboxes that limit reads
+    // could not start it from anywhere else.
+    let own_exe = std::env::current_exe().map_err(|e| format!("own path: {e}"))?;
+    let probe_exe = project.join("heldbox-probe");
+    fs::copy(&own_exe, &probe_exe).map_err(|e| format!("copy the probe: {e}"))?;
     let output = adapter
         .run(
             config,

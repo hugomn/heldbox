@@ -42,12 +42,20 @@ pub fn find(id: &str) -> Option<Box<dyn Adapter>> {
         "codex-cli" => Some(Box::new(CodexCli)),
         "sandbox-runtime" => Some(Box::new(SandboxRuntime)),
         "claude-code" => Some(Box::new(ClaudeCode)),
+        "agent-safehouse" => Some(Box::new(AgentSafehouse)),
+        "nono" => Some(Box::new(Nono)),
         _ => None,
     }
 }
 
 pub fn ids() -> &'static [&'static str] {
-    &["codex-cli", "sandbox-runtime", "claude-code"]
+    &[
+        "claude-code",
+        "codex-cli",
+        "sandbox-runtime",
+        "agent-safehouse",
+        "nono",
+    ]
 }
 
 /// No sandbox at all. Used for the control runs.
@@ -265,4 +273,80 @@ impl Adapter for ClaudeCode {
 
 fn shell_quote(path: &Path) -> String {
     format!("'{}'", path.to_string_lossy().replace('\'', r"'\''"))
+}
+
+fn first_line_of(program: &str, arg: &str) -> String {
+    Command::new(program)
+        .arg(arg)
+        .output()
+        .ok()
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .lines()
+                .next()
+                .unwrap_or("")
+                .trim()
+                .to_string()
+        })
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "unknown".into())
+}
+
+/// Agent Safehouse: a wrapper that runs a command under a macOS sandbox
+/// policy. Default policy, with the project as the working folder.
+pub struct AgentSafehouse;
+
+impl Adapter for AgentSafehouse {
+    fn id(&self) -> &'static str {
+        "agent-safehouse"
+    }
+    fn configs(&self) -> &'static [&'static str] {
+        &["defaults"]
+    }
+    fn version(&self) -> String {
+        first_line_of("safehouse", "--version")
+    }
+    fn run(&self, _config: &str, inv: &Invocation) -> std::io::Result<Output> {
+        Command::new("safehouse")
+            .arg("--")
+            .arg(inv.probe_exe)
+            .arg("probe")
+            .arg("--plan")
+            .arg(inv.plan_file)
+            .current_dir(inv.project)
+            .stdin(Stdio::null())
+            .output()
+    }
+}
+
+/// nono: runs a command in a sandbox that starts with no access, plus what
+/// the flags grant. `--allow .` grants read and write access to the project
+/// folder, as in the examples in its documentation. (`--allow-cwd` alone is
+/// read-only unless a profile says otherwise.)
+pub struct Nono;
+
+impl Adapter for Nono {
+    fn id(&self) -> &'static str {
+        "nono"
+    }
+    fn configs(&self) -> &'static [&'static str] {
+        &["defaults"]
+    }
+    fn version(&self) -> String {
+        first_line_of("nono", "--version")
+    }
+    fn run(&self, _config: &str, inv: &Invocation) -> std::io::Result<Output> {
+        Command::new("nono")
+            .arg("run")
+            .arg("--allow")
+            .arg(".")
+            .arg("--")
+            .arg(inv.probe_exe)
+            .arg("probe")
+            .arg("--plan")
+            .arg(inv.plan_file)
+            .current_dir(inv.project)
+            .stdin(Stdio::null())
+            .output()
+    }
 }

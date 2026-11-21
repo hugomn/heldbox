@@ -14,7 +14,7 @@ name = "Agent Safehouse"
 vendor = "eugene1g (GitHub account)"
 family = "local"
 sandbox_on_by_default = true
-level = "promises-read"
+level = "tested"
 notes = [
   "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
   "Latest release: v0.13.1, published 2026-11-12 (GitHub API, repos/eugene1g/agent-safehouse/releases/latest, read 2026-11-21).",

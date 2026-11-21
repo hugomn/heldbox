@@ -16,7 +16,7 @@ name = "nono"
 vendor = "Always Further (nolabs-ai)"
 family = "local"
 sandbox_on_by_default = true
-level = "promises-read"
+level = "tested"
 notes = [
   "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
   "Latest release: v0.82.0, published 2026-11-14 (GitHub API, repos/nolabs-ai/nono/releases/latest, read 2026-11-21).",
@@ -50,9 +50,9 @@ hand_checked = false
 question = "A3"
 status = "documented_limit"
 configs = ["defaults", "secure"]
-quote = "Plain `--block-net` and Linux network namespaces also do not block pathname Unix sockets."
-note = "Line wrap removed. On Linux, connecting to a host service through a Unix socket path (the Docker socket, for example) is not controlled unless the profile sets `linux.af_unix_mediation = \"pathname\"`, which the page says is 'off by default'. On macOS the docs say Seatbelt enforces socket path rules directly. The docs name `~/.ssh/` and `~/.docker/` as paths blocked by default, but have no sentence about the SSH agent socket."
-url = "https://nono.sh/docs/cli/internals/landlock"
+quote = 'When a process calls `connect(2)` on a Unix socket (e.g., `/var/run/docker.sock`), Seatbelt classifies the operation as `network-outbound`, **not** a file operation.'
+note = "macOS. The page goes on to say that nono adds a rule that blocks connections for paths on its deny list. A socket in a folder that is only outside the granted folders, and not on the deny list, is not covered by that rule. For Linux the docs say: 'Plain `--block-net` and Linux network namespaces also do not block pathname Unix sockets.' The docs name `~/.ssh/` and `~/.docker/` as paths blocked by default."
+url = "https://nono.sh/docs/cli/internals/seatbelt"
 read_on = "2026-11-21"
 hand_checked = false
 
