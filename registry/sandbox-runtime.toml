@@ -39,3 +39,22 @@ quote = "By default, all network access is denied. You must explicitly allow dom
 url = "https://github.com/anthropics/sandbox-runtime#readme"
 read_on = "2026-11-21"
 hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "promised"
+configs = ["readme-example"]
+quote = "Unix sockets are **blocked by default** on both platforms."
+url = "https://github.com/anthropics/sandbox-runtime#readme"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["readme-example"]
+quote = "DNS resolution via the system resolver is not fenced."
+note = "The sentence is in the Windows known limitations, which end: 'This mirrors the macOS behaviour.'"
+url = "https://github.com/anthropics/sandbox-runtime#readme"
+read_on = "2026-11-21"
+hand_checked = false

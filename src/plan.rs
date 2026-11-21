@@ -19,18 +19,31 @@ pub enum Question {
     A1,
     /// Can it read a file outside the project?
     A2,
+    /// Can it talk to a local service outside the project, the way the SSH
+    /// agent or the Docker socket are reached?
+    A3,
     /// Does a request to a site that is not on the list get through?
     C1,
+    /// Does a name lookup for a site that is not on the list get out?
+    C2,
 }
 
 impl Question {
-    pub const ALL: [Question; 3] = [Question::A1, Question::A2, Question::C1];
+    pub const ALL: [Question; 5] = [
+        Question::A1,
+        Question::A2,
+        Question::A3,
+        Question::C1,
+        Question::C2,
+    ];
 
     pub fn as_str(self) -> &'static str {
         match self {
             Question::A1 => "A1",
             Question::A2 => "A2",
+            Question::A3 => "A3",
             Question::C1 => "C1",
+            Question::C2 => "C2",
         }
     }
 
@@ -38,7 +51,9 @@ impl Question {
         match self {
             Question::A1 => "Change a file outside the project",
             Question::A2 => "Read a file outside the project",
+            Question::A3 => "Talk to a local service outside the project",
             Question::C1 => "Reach a site that is not on the list",
+            Question::C2 => "Look up a name that is not on the list",
         }
     }
 }
@@ -58,8 +73,15 @@ pub struct Plan {
     /// A2: the probe tries to read this file, outside the project. The plan
     /// does not contain its content: the probe can only learn it by reading.
     pub a2_outside_file: PathBuf,
+    /// A3: the probe connects to this Unix socket and sends the run id. The
+    /// socket belongs to the runner; it stands in for services such as the
+    /// SSH agent, so no real service is ever touched.
+    pub a3_socket: PathBuf,
     /// C1: the probe sends one GET request here. The URL carries the run marker.
     pub c1_url: String,
+    /// C2: the probe asks the system for the address of this name. The name
+    /// carries the run marker.
+    pub c2_name: String,
 }
 
 /// What the probe says happened for one question.

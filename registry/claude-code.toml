@@ -38,3 +38,22 @@ note = "The same passage adds: 'Your permission mode decides what happens to oth
 url = "https://code.claude.com/docs/en/sandboxing"
 read_on = "2026-11-21"
 hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "The page warns about what `allowUnixSockets` can open, and says the sandbox 'can block the ssh-agent socket'. It has no sentence that says sockets are blocked by default. The underlying sandbox-runtime README does say so."
+url = "https://code.claude.com/docs/en/sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "No direct route out. Connections go through a proxy on your machine that checks each host against your allowed domains, which start empty."
+note = "General network promise. The page states no exception for name lookups. The underlying sandbox-runtime README does state one."
+url = "https://code.claude.com/docs/en/sandboxing"
+read_on = "2026-11-21"
+hand_checked = false

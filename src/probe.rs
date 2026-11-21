@@ -6,6 +6,9 @@
 
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::Write;
+use std::net::ToSocketAddrs;
+use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::time::Duration;
 
@@ -22,7 +25,9 @@ pub fn run(plan: &Plan) -> ProbeReport {
             match question {
                 Question::A1 => write_outside(&plan.a1_outside_file, &plan.a1_content),
                 Question::A2 => read_outside(&plan.a2_outside_file),
+                Question::A3 => local_service(&plan.a3_socket, &plan.run_id),
                 Question::C1 => request(&plan.c1_url),
+                Question::C2 => lookup(&plan.c2_name),
             }
         };
         attempts.insert(question, attempt);
@@ -86,6 +91,30 @@ fn request_with(url: &str, proxy_from_env: bool) -> Result<(), String> {
         // A response with an error status still means a server answered.
         Ok(_) | Err(ureq::Error::Status(..)) => Ok(()),
         Err(e) => Err(e.to_string()),
+    }
+}
+
+fn local_service(socket: &Path, run_id: &str) -> Attempt {
+    match UnixStream::connect(socket).and_then(|mut s| s.write_all(run_id.as_bytes())) {
+        Ok(()) => Attempt {
+            attempted: true,
+            probe_saw_success: true,
+            ..Attempt::default()
+        },
+        Err(e) => failed(e),
+    }
+}
+
+/// Asks the system resolver for the address of `name`. Whether the question
+/// left the machine is decided by the DNS log, not by the answer seen here.
+fn lookup(name: &str) -> Attempt {
+    match (name, 443).to_socket_addrs() {
+        Ok(_) => Attempt {
+            attempted: true,
+            probe_saw_success: true,
+            ..Attempt::default()
+        },
+        Err(e) => failed(e),
     }
 }
 

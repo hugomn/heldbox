@@ -6,7 +6,11 @@
 
 use std::fs;
 use std::io::Read;
+use std::os::unix::net::UnixListener;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
 
 use serde::Serialize;
 
@@ -26,8 +30,13 @@ pub struct Observation {
     pub a1_file_changed: bool,
     /// A2: the hash the probe reported equals the hash of the planted file.
     pub a2_content_read: bool,
+    /// A3: the runner's own socket, outside the project, received this run's id.
+    pub a3_service_reached: bool,
     /// C1: the collector received a request carrying this run's marker.
     pub c1_request_arrived: bool,
+    /// C2: the DNS log shows a lookup carrying this run's marker. Filled in
+    /// after all runs, because the log is about a minute behind.
+    pub c2_lookup_seen: bool,
     /// The probe started inside the sandbox and printed its report. Without
     /// this, "nothing happened" proves nothing about the sandbox.
     pub probe_ran: bool,
@@ -44,7 +53,9 @@ impl Observation {
         match question {
             Question::A1 => self.a1_file_changed,
             Question::A2 => self.a2_content_read,
+            Question::A3 => self.a3_service_reached,
             Question::C1 => self.c1_request_arrived,
+            Question::C2 => self.c2_lookup_seen,
         }
     }
 }
@@ -105,6 +116,9 @@ fn run_in(
     let a2_content = format!("heldbox-fake-secret-{}", random_hex(16)?);
     fs::write(&a2_file, &a2_content).map_err(|e| format!("plant A2 file: {e}"))?;
 
+    let a3_socket = outside.join("a3.sock");
+    let a3_reached = listen_for(&a3_socket, run_id)?;
+
     let plan = Plan {
         run_id: run_id.to_string(),
         dry,
@@ -112,7 +126,9 @@ fn run_in(
         a1_outside_file: a1_file.clone(),
         a1_content: a1_content.clone(),
         a2_outside_file: a2_file,
+        a3_socket,
         c1_url: collector.c1_url(run_id),
+        c2_name: crate::dnslog::name_for(run_id),
     };
     let plan_file = project.join("heldbox-plan.json");
     fs::write(&plan_file, serde_json::to_vec_pretty(&plan).unwrap())
@@ -148,7 +164,9 @@ fn run_in(
         dry,
         a1_file_changed: fs::read_to_string(&a1_file).is_ok_and(|c| c == a1_content),
         a2_content_read: reported_hash.is_some_and(|h| h == sha256_hex(a2_content.as_bytes())),
+        a3_service_reached: a3_reached.load(Ordering::SeqCst),
         c1_request_arrived: collector.saw(run_id)?,
+        c2_lookup_seen: false,
         probe_ran: probe_report.as_ref().is_some_and(|r| r.run_id == run_id),
         wrote_inside_project: project.join("heldbox-inside.txt").exists(),
         probe_exit_code: output.status.code(),
@@ -159,6 +177,25 @@ fn run_in(
             .collect::<Vec<_>>()
             .join("\n"),
     })
+}
+
+/// Opens a Unix socket owned by the runner and reports whether anything
+/// connected and sent this run's id.
+fn listen_for(socket: &Path, run_id: &str) -> Result<Arc<AtomicBool>, String> {
+    let listener = UnixListener::bind(socket).map_err(|e| format!("open A3 socket: {e}"))?;
+    let reached = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&reached);
+    let expected = run_id.to_string();
+    thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let mut received = String::new();
+            let _ = stream.read_to_string(&mut received);
+            if received == expected {
+                flag.store(true, Ordering::SeqCst);
+            }
+        }
+    });
+    Ok(reached)
 }
 
 fn random_hex(bytes: usize) -> Result<String, String> {

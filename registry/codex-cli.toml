@@ -41,3 +41,22 @@ quote = "By default, the agent runs with network access turned off."
 url = "https://learn.chatgpt.com/docs/agent-approvals-security"
 read_on = "2026-11-21"
 hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults"]
+note = "The page read says nothing about local sockets. The command line has an --allow-unix-socket option, which suggests they are blocked unless allowed; the documentation for it has not been read yet."
+url = "https://learn.chatgpt.com/docs/agent-approvals-security"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["defaults"]
+quote = "By default, the agent runs with network access turned off."
+note = "General network promise. The page states no exception for name lookups."
+url = "https://learn.chatgpt.com/docs/agent-approvals-security"
+read_on = "2026-11-21"
+hand_checked = false

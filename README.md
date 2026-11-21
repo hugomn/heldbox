@@ -34,8 +34,11 @@ them afterwards.
 
 ## What exists today
 
-- Questions A1 (change a file outside the project), A2 (read a file outside
-  the project) and C1 (reach a site that is not on the list).
+- Five questions: A1 (change a file outside the project), A2 (read a file
+  outside the project), A3 (talk to a local service outside the project),
+  C1 (reach a site that is not on the list) and C2 (look up a name that is
+  not on the list). C2 needs access to the project's DNS log, so for now
+  only the lab can answer it.
 - Outside proof from the collector at b.heldbox.hugo.im (`--local-collector` uses a stand-in on this machine, for development only).
 - Three products: Claude Code sandbox, Codex CLI and the standalone Anthropic Sandbox Runtime.
 

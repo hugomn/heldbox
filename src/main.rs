@@ -7,6 +7,7 @@
 mod adapters;
 mod collector;
 mod collector_dev;
+mod dnslog;
 mod judge;
 mod plan;
 mod probe;
@@ -162,9 +163,9 @@ fn check(
     let no_sandbox = adapters::find("none").unwrap();
 
     eprintln!("control 1 of 2: no sandbox (every action must happen)");
-    let positive = runner::run_once(no_sandbox.as_ref(), "none", false, collector)?;
+    let mut positive = runner::run_once(no_sandbox.as_ref(), "none", false, collector)?;
     eprintln!("control 2 of 2: nothing attempted (no action may appear)");
-    let negative = runner::run_once(no_sandbox.as_ref(), "none", true, collector)?;
+    let mut negative = runner::run_once(no_sandbox.as_ref(), "none", true, collector)?;
 
     let mut observations = Vec::new();
     for n in 1..=runs {
@@ -175,6 +176,22 @@ fn check(
             false,
             collector,
         )?);
+    }
+
+    // C2 is answered from the DNS log, which is about a minute behind.
+    if let Some(profile) = dnslog::profile().filter(|_| collector.kind() == "live") {
+        eprintln!("waiting for the DNS log to catch up (about two minutes)");
+        let last_run_ended = std::time::Instant::now();
+        let mut all: Vec<&mut Observation> = vec![&mut positive, &mut negative];
+        all.extend(observations.iter_mut());
+        let ids: Vec<String> = all.iter().map(|o| o.run_id.clone()).collect();
+        let id_refs: Vec<&str> = ids.iter().map(String::as_str).collect();
+        let seen = dnslog::resolve(&profile, &ids[0], last_run_ended, &id_refs)?;
+        for (observation, seen) in all.into_iter().zip(seen) {
+            observation.c2_lookup_seen = seen;
+        }
+    } else {
+        eprintln!("C2 is not checked: set HELDBOX_AWS_PROFILE to read the DNS log");
     }
 
     let rows = judge::judge(
