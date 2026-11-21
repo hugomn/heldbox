@@ -1,8 +1,9 @@
 // Vercel entry point. Every path is rewritten here (see vercel.json) with the
 // original path in the `p` query parameter.
 //
-// NOT DEPLOYED YET. Before the first deploy, check this file against the
-// current Vercel Functions and Upstash documentation.
+// The single `fetch` handler in the default export is the form the Vercel
+// documentation recommends for a project without a framework (read 21 Nov
+// 2026). NOT DEPLOYED YET: the Upstash client calls still need a live check.
 
 import { Redis } from "@upstash/redis";
 
@@ -30,13 +31,10 @@ const store: Store = {
   },
 };
 
-async function entry(request: Request): Promise<Response> {
-  const url = new URL(request.url);
-  const path = `/${url.searchParams.get("p") ?? ""}`;
-  return handle(request, path, store);
-}
-
-export const GET = entry;
-export const POST = entry;
-export const PUT = entry;
-export const HEAD = entry;
+export default {
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    const path = `/${url.searchParams.get("p") ?? ""}`;
+    return handle(request, path, store);
+  },
+};
