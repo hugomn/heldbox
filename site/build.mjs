@@ -72,7 +72,9 @@ function newestRuns() {
         .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
       if (!files.length) continue;
       const record = JSON.parse(readFileSync(files[0], "utf8"));
-      runs.push({ id: product, config, record, ranOn: new Date(statSync(files[0]).mtimeMs) });
+      // Older records have no timestamp inside; fall back to the file's time.
+      const ranOn = record.ran_at_unix ? new Date(record.ran_at_unix * 1000) : new Date(statSync(files[0]).mtimeMs);
+      runs.push({ id: product, config, record, ranOn });
     }
   }
   return runs;

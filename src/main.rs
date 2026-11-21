@@ -84,6 +84,8 @@ enum Command {
 struct RunRecord<'a> {
     schema: &'static str,
     heldbox_version: &'static str,
+    /// When the run finished, in seconds since 1970 (UTC).
+    ran_at_unix: u64,
     product: &'a registry::Product,
     product_version: String,
     config: &'a str,
@@ -349,6 +351,9 @@ fn check(
     let record = RunRecord {
         schema: "heldbox-run/v0",
         heldbox_version: env!("CARGO_PKG_VERSION"),
+        ran_at_unix: std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs()),
         product: &registry.product,
         product_version: adapter.version(),
         config,

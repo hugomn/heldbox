@@ -124,6 +124,12 @@ table { border-collapse: collapse; width: 100%; }
 .matrix tbody th a { color: var(--ink); display: block; }
 .config { display: block; font-weight: 400; font-stretch: 88%; color: var(--soft); font-size: 0.9375rem; }
 .matrix tr.first > * { border-top: 1px solid var(--rule); }
+/* On a narrow screen the table scrolls sideways; the product names stay put. */
+.matrix tbody th, .matrix thead .corner { position: sticky; left: 0; background: var(--sheet); z-index: 1; }
+@media (max-width: 40rem) {
+  .matrix thead .corner { min-width: 9.5rem; }
+  .matrix tbody th { max-width: 9.5rem; padding-left: 0.6rem; }
+}
 .cell { padding: 0.7rem 0.6rem; vertical-align: top; font-stretch: 82%; font-weight: 600; font-size: 0.9375rem; line-height: 1.2; }
 .cell .box { display: block; margin-bottom: 0.3rem; }
 .cell small { display: block; font-weight: 400; color: var(--soft); font-size: 0.8125rem; }
