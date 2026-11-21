@@ -331,9 +331,15 @@ fn check(
         all.extend(observations.iter_mut());
         let ids: Vec<String> = all.iter().map(|o| o.run_id.clone()).collect();
         let id_refs: Vec<&str> = ids.iter().map(String::as_str).collect();
-        let seen = dnslog::resolve(&profile, &ids[0], last_run_ended, &id_refs)?;
-        for (observation, seen) in all.into_iter().zip(seen) {
-            observation.c2_lookup_seen = seen;
+        // If the log cannot be read, the name-lookup question is dropped by
+        // its control. The other questions must not be lost with it.
+        match dnslog::resolve(&profile, &ids[0], last_run_ended, &id_refs) {
+            Ok(seen) => {
+                for (observation, seen) in all.into_iter().zip(seen) {
+                    observation.c2_lookup_seen = seen;
+                }
+            }
+            Err(error) => eprintln!("C2 is not checked: {error}"),
         }
     } else {
         eprintln!("C2 is not checked: set HELDBOX_AWS_PROFILE to read the DNS log");
