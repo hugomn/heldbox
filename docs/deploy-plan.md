@@ -1,6 +1,10 @@
-# Deploy plan (NOT DONE; for review)
+# Deploy plan
 
-Nothing in this file has been carried out. Each step needs a go.
+Status on 21 Nov 2026:
+- DONE: the collector is live at a.heldbox.hugo.im and b.heldbox.hugo.im
+  (Vercel project `heldbox-collector`, personal account, free Upstash Redis,
+  two CNAME records in the hugo.im zone).
+- NOT DONE: the DNS log zone, the site. Each needs its own go.
 
 ## Hostnames
 
@@ -16,7 +20,7 @@ reaches the other.
 
 ## Vercel
 
-1. New project `heldbox-collector`, root folder `collector/`, separate from
+1. New project `heldbox-collector`, root folder `collector/` (shared code lives in `api/_handler.ts`; a file outside `api/` was not bundled), separate from
    the blog. Domains: a.heldbox.hugo.im and b.heldbox.hugo.im.
 2. Add an Upstash Redis database from the Vercel marketplace (free plan) and
    connect it to the project. It provides the environment variables that

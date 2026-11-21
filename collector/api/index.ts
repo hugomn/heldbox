@@ -7,9 +7,13 @@
 
 import { Redis } from "@upstash/redis";
 
-import { handle, type Store } from "../src/handler.ts";
+import { handle, type Store } from "./_handler.js";
 
-const redis = Redis.fromEnv();
+// The Upstash integration on Vercel provides these two variables.
+const redis = new Redis({
+  url: process.env.KV_REST_API_URL!,
+  token: process.env.KV_REST_API_TOKEN!,
+});
 
 const store: Store = {
   async append(marker, record, ttlSeconds) {

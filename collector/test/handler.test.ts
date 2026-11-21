@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 
-import { handle, type CollectorEvent, type Store } from "../src/handler.ts";
+import { handle, type CollectorEvent, type Store } from "../api/_handler.ts";
 
 class MemoryStore implements Store {
   events = new Map<string, string[]>();
