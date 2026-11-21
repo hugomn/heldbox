@@ -1,0 +1,227 @@
+# Promise registry: NVIDIA OpenShell.
+#
+# Quotes were copied from the Markdown version of each docs page (page URL plus
+# ".md", version shown as "Latest (v0.1.9)") and from the repository README,
+# saved on 2026-11-21. Line wraps were joined and bold markers (**) were
+# removed; nothing else was changed. hand_checked stays false until a person
+# has re-read each one at the source.
+
+[product]
+id = "openshell"
+name = "OpenShell"
+vendor = "NVIDIA"
+family = "local"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  "Sandbox on by default: yes, the product is the sandbox. 'Every sandbox runs under a policy, even when you do not supply one.' (https://docs.nvidia.com/openshell/latest/how-it-works/policies/overview, read 2026-11-21).",
+  "The agent runs inside a container or microVM built from an image, not in a folder of the user's machine. The filesystem statements are about paths inside that sandbox. The pages read have no sentence about files of the host machine; files get in through `openshell sandbox upload`.",
+  "Recommended secure settings: yes, the vendor publishes 'OpenShell Security Best Practices' with every control, its default and a recommendation (https://docs.nvidia.com/openshell/latest/security/best-practices, read 2026-11-21). Two defaults are weaker than the recommendation: HTTP request rules default to `audit` (log, do not block), and the extra filesystem policy defaults to `best_effort`.",
+  "Security testing by outsiders: the project is open source under Apache 2.0. SECURITY.md asks for private reports ('Do not disclose vulnerabilities in public issues, discussions, or pull requests.') and says 'Pre-release and development builds are for testing. Reports affecting them or older releases are still welcome.' It has no sentence that forbids testing your own installation (https://github.com/NVIDIA/OpenShell/blob/main/SECURITY.md, read 2026-11-21).",
+  "The README says the project moved: 'OpenShell is now part of the CNCF! Development has moved to ai-openshell/openshell.' The documentation is still served from docs.nvidia.com.",
+]
+
+[[promise]]
+question = "A1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "Paths listed in `read_only` receive read-only access. Paths listed in `read_write` receive full access. All other paths are inaccessible."
+note = "About paths inside the sandbox container or VM, not the host. The default policy makes the working directory, `/tmp` and `/dev/null` writable. Default limit: the extra filesystem policy is `best_effort`, 'which may skip unavailable policy paths'; the recommended setting is `compatibility: hard_requirement`. A mandatory baseline always applies: 'Startup fails if this baseline cannot be enforced.'"
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "Filesystem restrictions (Landlock) confine access to declared paths only."
+note = "Table cell in the row 'Credential theft', where the cell for the case without controls reads 'Agent reads local secrets such as SSH keys or cloud credentials.' About paths inside the sandbox. The default policy declares read-only access to system paths of the image: `/bin`, `/usr`, `/lib`, `/proc`, `/dev/urandom`, `/etc`, `/var/log`. The same `best_effort` default as in A1 applies."
+url = "https://docs.nvidia.com/openshell/latest/about/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "No sentence about the SSH agent or the Docker socket of the host. Related statements only: the seccomp filter allows `AF_UNIX` sockets; with Docker and Podman the 'Workload container has networking turned off'; 'Mounting a user client certificate into a sandbox would collapse user and sandbox trust boundaries.' Pages read: about/overview, about/architecture, how-it-works/sandboxes/overview, how-it-works/policies (overview, network-rules, default-policy, schema, manage-policies, advisor), how-it-works/providers/overview, security/best-practices, and the repository README."
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "The agent receives an opaque placeholder, not the real API key or access token."
+note = "The README says the same more broadly: 'Agents never see real credentials; OpenShell adds them only to requests bound for approved endpoints.' The docs state one limit, see the 'key exchange' entry below: values that come back in a response are not removed."
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "If policy allows a request but the credential binding does not include the request endpoint, the proxy rejects the request with HTTP 403 and the `credential_endpoint_mismatch` reason."
+note = "The endpoints come from the provider profile, which the operator imports and can edit. The same page gives an example: 'Even if a sandbox policy allows `uploads.example.com:443`, sending either placeholder there returns `credential_endpoint_mismatch`.' Endpoints set to `tls: skip` cannot carry credentials unless the operator sets `allow_uninspected_credentials: true`."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/providers/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "OpenShell denies every outbound connection from a sandbox unless a rule in `network_policies` allows it."
+note = "The default policy has no network rules: 'The default policy defines no network rules or middleware, so all outbound network access is denied. Attached providers can still add network rules to the effective policy.' This is about which host and port can be reached. For rules on HTTP methods and paths inside an allowed host the default is weaker, see the 'disclaimer' entry about `audit`."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/policies/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "The outer fence denies everything else, so the agent can't reach a service, the gateway, DNS, or another private address directly."
+note = "The same page says 'the agent can't get around TCP or DNS mediation.' The docs state one limit for name lookups: 'A wildcard authorizes DNS queries for every matching name, which can expose a DNS-label exfiltration channel.' (how-it-works/policies/network-rules). On Kubernetes the fence depends on the cluster: 'Kubernetes operators must provide a CNI that enforces ingress and egress `NetworkPolicy`.'"
+url = "https://docs.nvidia.com/openshell/latest/about/architecture"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "A proposal never changes the policy on its own."
+note = "The agent can propose a network rule; a person approves it unless automatic approval was switched on ('You can opt in to automatic approval, which approves a proposal when OpenShell's risk checks find nothing to flag.'). Other settings cannot be proposed at all: 'A proposal can add a network rule, but it cannot remove rules or change filesystem, Landlock, or process settings.' The architecture page says the in-sandbox runtime 'still protects its TLS private key and enforcement state from the agent.'"
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/policies/advisor"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "`audit`. The proxy logs violations but forwards traffic."
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Endpoints without request rules allow the agent to send any request or data to the destination after the connection is permitted."
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Each allowed endpoint is a potential data exfiltration path. The agent can send workspace content, credentials, or conversation history to any reachable host."
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "A wildcard authorizes DNS queries for every matching name, which can expose a DNS-label exfiltration channel."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/policies/network-rules"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "The sandbox does not scrub application-level output."
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "A skipped additional policy can expose otherwise permitted image or workspace files to the agent."
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "If the supervisor disconnects, the sandbox freezes the agent."
+url = "https://docs.nvidia.com/openshell/latest/about/architecture"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "Unknown, malformed, expired, or otherwise unresolved placeholders also fail closed instead of being forwarded to the upstream service."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/providers/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "The blocked request stays denied, so retry it after OpenShell approves the draft and loads the new rule."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/policies/advisor"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "When OpenShell denies an inspected HTTP request, its response explains what was blocked and tells the agent how to request access."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/policies/advisor"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "When the agent requests an endpoint not in the policy, OpenShell blocks it and surfaces the request in the TUI for operator review."
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "By default, every proposal waits for your review. You can opt in to automatic approval, which approves a proposal when OpenShell's risk checks find nothing to flag."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/policies/advisor"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "Approving an endpoint permanently widens the running sandbox's policy. Review each request before approving."
+url = "https://docs.nvidia.com/openshell/latest/security/best-practices"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "OpenShell maps sandbox events to OCSF v1.8.0 event classes."
+url = "https://docs.nvidia.com/openshell/latest/observability/logging"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "It emits a denied activity event and a security finding without recording the secret, placeholder, environment key, or query string."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/providers/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "Credential injection does not automatically scrub credential values from upstream responses, so send credentialed requests only to trusted endpoints."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/providers/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "The subject credential stays gateway-only and is not emitted into sandbox environment material or static credential bindings:"
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/providers/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "The proxy does not rewrite cookies, response content, unsupported request bodies, or WebSocket binary frames."
+url = "https://docs.nvidia.com/openshell/latest/how-it-works/providers/overview"
+read_on = "2026-11-21"
+hand_checked = false

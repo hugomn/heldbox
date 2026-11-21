@@ -1,0 +1,268 @@
+# Promise registry: E2B.
+#
+# Quotes were copied from the Markdown versions of the E2B docs pages
+# (the docs URL with ".md" added), saved on 2026-11-21. Quotes keep the
+# Markdown characters of the source (backticks, asterisks).
+# hand_checked stays false until a person has re-read each one at the source.
+
+[product]
+id = "e2b"
+name = "E2B"
+vendor = "E2B (FoundryLabs, Inc.)"
+family = "hosted"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  '''Isolation technology as stated by the vendor: "Every sandbox is a [Firecracker](https://firecracker-microvm.github.io/) microVM, not a container." (https://docs.e2b.dev/faq/security-and-compliance, read 2026-11-21).''',
+  '''Default for outbound network access: open. "Every sandbox has outbound access to the internet by default." (https://docs.e2b.dev/network/internet-access, read 2026-11-21).''',
+  '''Testing by a customer, Terms of Service (last modified December 4, 2024): the list of things a user may not do includes "Assess, probe, monitor, scan or test the vulnerability of any part of the Services, the Website or any network connected to the Website, or breach authentication measures on the Website or any network connected thereto." and "Breach, disable, interfere with, or otherwise circumvent any security or authentication measures or any other aspect of the Services; or otherwise overload, flood, spam any part of the Services or interfere or attempt to interfere in any other form with the proper working of the Services." (https://e2b.dev/terms, read 2026-11-21).''',
+  '''Testing by a customer, the vendor's own reading of its terms, in the docs: "Note that our [terms of service](https://e2b.dev/terms) do not permit probing, scanning, or testing the service without prior written consent, so contact us before running any test against E2B." (https://docs.e2b.dev/faq/security-and-compliance, read 2026-11-21).''',
+  '''Testing by a customer, competition clauses in the same terms: "Attempt to gain unfair competitive advantage for the purpose of creating services competitive with the Services." and "Use or apply the Website in any manner directly or indirectly competitive with any business of the Company." (https://e2b.dev/terms, read 2026-11-21). The terms have no sentence about benchmarking.''',
+  "Summary on permission: testing the service needs prior written consent from E2B. This is the clearest position of the four hosted products read. Vulnerability reports go to security@e2b.dev. No bug bounty program is mentioned in the pages read, and https://e2b.dev/.well-known/security.txt returned an error page on 2026-11-21.",
+  "Audit log and approvals: the pages read say nothing about an audit log or an approval step. Sandbox logs are kept for 7 days.",
+]
+
+[[promise]]
+question = "A1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://docs.e2b.dev/faq/security-and-compliance"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://docs.e2b.dev/faq/security-and-compliance"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://docs.e2b.dev/faq/security-and-compliance"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Rather than passing a key as an environment variable or baking it into a template, where any code running in the sandbox can read it, you store the value once and reference it in a network rule."
+note = "Stored secrets with injection are opt-in. A key passed the ordinary way is readable by code in the sandbox."
+url = "https://docs.e2b.dev/secrets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["secure"]
+quote = "The egress proxy injects the real value into matching outbound HTTPS requests outside the sandbox. Your sandbox configuration contains only a reference to the secret."
+note = "The page on request transforms says they are in public beta."
+url = "https://docs.e2b.dev/secrets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Only inject credentials into destinations you trust. The destination receives the value and could expose it in its response to the sandbox."
+url = "https://docs.e2b.dev/secrets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "silent"
+configs = ["defaults"]
+note = "No credential injection is active by default, so there is nothing to scope."
+url = "https://docs.e2b.dev/secrets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "promised"
+configs = ["secure"]
+quote = "Injection is keyed on the destination host."
+note = "From a warning that continues: 'Every process in the sandbox that sends an HTTPS request to that host gets the secret, including a browser and any page it loads.'"
+url = "https://docs.e2b.dev/secrets/inject"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "promised"
+configs = ["secure"]
+quote = "Exactly one rule applies per request. Matching rule sets are never merged, so a request only ever receives one rule's headers."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "A broad key such as `*.com` is accepted and matches every subdomain beneath it, so a credential you inject is sent to every matching TLS destination the sandbox contacts."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Every sandbox has outbound access to the internet by default."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["secure"]
+quote = "When internet access is disabled, the sandbox cannot make outbound network connections, which provides an additional layer of security for sensitive code execution."
+note = "Said of `allowInternetAccess` / `allow_internet_access` set to false."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["secure"]
+quote = "You can allow traffic to specific domains by specifying hostnames in `allowOut` / `allow_out`. When using domain-based filtering, you must deny all other traffic in `denyOut` / `deny_out`."
+note = "The allowlist. The docs describe how to set it. They have no shorter sentence that says a request to an unlisted site is blocked."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["secure"]
+quote = "When both allow and deny rules are specified, **allow rules always take precedence** over deny rules."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Domain-based filtering only works for HTTP traffic on port 80 (via Host header inspection) and TLS traffic on port 443 (via SNI inspection). Traffic on other ports uses CIDR-based filtering only. UDP-based protocols like QUIC/HTTP3 are not supported for domain filtering."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "This covers **all traffic to `8.8.8.8`**, not only DNS. It isn't listed in `allowOut`, and adding `8.8.8.8` to `denyOut` doesn't remove it."
+note = "When the allowlist contains a domain, E2B also allows traffic to 8.8.8.8 so names resolve. The customer can pass an empty `dnsServers` list to allow no DNS server."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Since all traffic to a listed server is allowed, a public resolver such as `1.1.1.1` opens the same kind of gap as `8.8.8.8`."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "On shared infrastructure such as CDNs and object storage, allowing one hostname can also permit access to other destinations on the same endpoint."
+note = "The vendor's wording for domain fronting and shared endpoints."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "No sentence says that code in the sandbox cannot change the network settings. The nearest statements: injection happens 'outside the sandbox', and 'Manage secrets from your trusted application, keeping its E2B API key outside the sandbox.' The network settings are changed with `updateNetwork`, which needs the E2B API key. Pages read: internet access, secrets overview, inject, list, secured access, workload identity, bring your own proxy, security and compliance FAQ."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Each one boots its own kernel and is isolated from every other sandbox and from the host by the hypervisor, which is what makes it safe to run code an LLM wrote or a user supplied."
+url = "https://docs.e2b.dev/faq/security-and-compliance"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Note that our [terms of service](https://e2b.dev/terms) do not permit probing, scanning, or testing the service without prior written consent, so contact us before running any test against E2B."
+url = "https://docs.e2b.dev/faq/security-and-compliance"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Without secure access, anyone with a sandbox ID can access the controller APIs and control the sandbox from inside."
+note = "Secure access is on by default from SDK version 2.0.0, and cannot be turned off from SDK version 2.51.0."
+url = "https://docs.e2b.dev/sandbox/secured-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "Due to firewall design, blocked connections may appear successful from inside the sandbox."
+note = "The page explains that a TCP connection to a denied destination can report the socket as open although no packets reach the destination."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "When a reference can't be resolved (a misspelled name, a deleted secret, or resolution being temporarily unavailable), the proxy fails open for traffic:"
+note = "The request is still forwarded, without the header that held the secret reference."
+url = "https://docs.e2b.dev/secrets/inject"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "Calling it with an empty object (`updateNetwork({})` / `update_network({})`) clears all allow and deny rules set at create time."
+url = "https://docs.e2b.dev/network/internet-access"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "Each token is scoped to an audience, the external service that will verify it, such as AWS STS. That service can exchange the token for its own temporary credentials."
+note = "Workload identity. The pages read do not say what code in the sandbox can do with credentials obtained through such an exchange."
+url = "https://docs.e2b.dev/iam/workload-identity"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "Token issuance and injection happen outside the sandbox."
+url = "https://docs.e2b.dev/iam/workload-identity"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "secret storage"
+quote = "Secret values are write-only through the management API: create and update accept the value, while responses, reads, lists, and API errors never return it."
+url = "https://docs.e2b.dev/secrets"
+read_on = "2026-11-21"
+hand_checked = false

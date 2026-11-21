@@ -1,0 +1,305 @@
+# Promise registry: Daytona (hosted sandboxes).
+#
+# Quotes were copied from the raw Markdown of the vendor's docs pages (the
+# ".md" version of each page), from the HTML of the terms and trust pages, and
+# from the SECURITY.md of the vendor's GitHub organisation. Raw copies are in
+# bigidea/sources/daytona/. Markdown marks (bold, backticks, link targets) and
+# line wraps were removed from some quotes. Nothing was tested.
+# hand_checked stays false until a person has re-read each one at the source.
+
+[product]
+id = "daytona"
+name = "Daytona"
+vendor = "Daytona Platforms Inc."
+family = "hosted"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  "Isolation technology as stated: three sandbox classes. Container: 'Isolated container with dedicated namespaces and enforced resource limits. Code runs as root inside the sandbox without affecting the runner.' VM sandboxes: 'Full virtual machine with its own kernel.' (https://www.daytona.io/docs/en/isolation.md, read 2026-11-21). The docs pages do not name the container runtime. A trust center advisory names it once: 'the Sysbox runtime isolation boundary was not breached' (https://trust.daytona.io/, read 2026-11-21).",
+  "Default for outbound network access depends on the billing tier: 'Open on Tier 3 and above; restricted on Tier 1 and 2' (https://www.daytona.io/docs/en/isolation.md). On Tier 1 and 2 a vendor list of 'essential services' stays reachable. Allow lists and block-all are per sandbox and take effect as the user's own list only on Tier 3 and 4 (https://www.daytona.io/docs/en/network-limits.md).",
+  "Secrets (placeholder in the sandbox, real value added by an outbound proxy) are opt-in, and a secret has no host allowlist unless the user sets one (https://www.daytona.io/docs/en/secrets.md).",
+  "Testing, terms of service: section 8 says 'You agree not to: [...] Probe, scan, or test the vulnerability of any Daytona system without written permission;' and section 7 forbids to 'Access the Services for the purpose of building, promoting, or otherwise in relation to a competitive product or service.' (https://www.daytona.io/terms-of-service, last updated Aug 22, 2025, read 2026-11-21). The terms do not use the word benchmark.",
+  "Testing, acceptable use guidelines: 'Testing other customers' sandboxes is never permitted. Testing Daytona itself is covered by our vulnerability disclosure program; report vulnerabilities through the Daytona security policy.' The same page says it supplements the terms and 'If anything here conflicts with those documents, they govern.' (https://www.daytona.io/docs/en/acceptable-use.md, read 2026-11-21).",
+  "Testing, security policy: safe harbour for researchers who 'Test only against organizations, accounts, and sandboxes they own or created for testing'. In scope: 'Sandbox runtime isolation: escape from sandbox to host, cross-tenant access, isolation boundary bypasses' and 'Secrets management'. Excluded: 'Findings within the reporter's own sandbox that do not demonstrate impact beyond that sandbox's isolation boundary.' and denial of service. Rewards from $100 to $1,000 (https://github.com/daytona/.github/blob/main/SECURITY.md, read 2026-11-21).",
+  "Position on testing by a customer on their own account: the terms require written permission. The security policy gives a safe harbour for good-faith research on your own organisation, but the acceptable use page says the terms govern in a conflict. Treat testing as needing written permission unless it is run under the disclosure policy.",
+  "No SECURITY.md was found in the repository github.com/daytonaio/daytona itself (404 on main); the policy lives in the organisation's .github repository. The docs link 'security-exhibit' redirects to the trust center.",
+]
+
+[[promise]]
+question = "A1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://www.daytona.io/docs/en/isolation.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://www.daytona.io/docs/en/isolation.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox. The vendor's own host is called the runner; see the tenant isolation entries below."
+url = "https://www.daytona.io/docs/en/isolation.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["secure"]
+quote = "Because the substitution happens in the proxy, the plaintext value is never present inside the sandbox."
+note = "Applies only when the opt-in Secrets feature is used. Plain environment variables are not covered."
+url = "https://www.daytona.io/docs/en/secrets.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["secure"]
+quote = "Code in the sandbox can never read the plaintext, even when the destination echoes it back."
+note = "Response scrubbing: the proxy rewrites the real value back to the placeholder in responses."
+url = "https://www.daytona.io/docs/en/secrets.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Code running in a sandbox that mounts an unrestricted secret can therefore send its value to a host it controls."
+note = "A secret created without a host list is unrestricted. This is the default of the Secrets feature."
+url = "https://www.daytona.io/docs/en/secrets.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "promised"
+configs = ["secure"]
+quote = "The real value is never sent to a host outside the allowlist."
+note = "Applies when the secret has a host allowlist. Substitution happens in HTTPS request headers only."
+url = "https://www.daytona.io/docs/en/secrets.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "A secret without an allowlist is substituted for every host."
+url = "https://www.daytona.io/docs/en/secrets.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "The host allowlist does not restrict holders of manage:secrets."
+note = "The page adds that such a role or API key can change a secret's allowlist without re-entering its value. Backticks removed from the quote."
+url = "https://www.daytona.io/docs/en/secrets.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Tier 3 & Tier 4: Full internet access is available by default, including essential services."
+note = "Bold marks and the link target removed from the quote."
+url = "https://www.daytona.io/docs/en/network-limits.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["defaults"]
+quote = "Tier 1 & Tier 2: Network access is restricted and cannot be overridden at the sandbox level."
+note = "Tier 1 and Tier 2 only. The restriction is to the vendor's own list of essential services (package registries, git hosts, model providers), not to a list the user wrote. Bold marks removed from the quote."
+url = "https://www.daytona.io/docs/en/network-limits.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["secure"]
+quote = "When a domain allow list is set, outbound traffic is limited to the listed domains."
+note = "On Tier 3 and Tier 4. The page also says: 'Enforcement is strict: only destinations you list are allowed (or none, when blocking all).'"
+url = "https://www.daytona.io/docs/en/network-limits.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["secure"]
+quote = "When a CIDR allow list is set, outbound traffic is limited to the listed ranges."
+note = "The CIDR list is IPv4 only and holds at most 10 entries."
+url = "https://www.daytona.io/docs/en/network-limits.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["secure"]
+quote = "Daytona enforces the domain allow list on HTTPS traffic by the host name each request is sent to."
+note = "The network limits page has no sentence about name lookups, plain HTTP, UDP or other ports under a domain allow list."
+url = "https://www.daytona.io/docs/en/network-limits.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Clients that do not respect HTTP_PROXY are not sent to your upstream proxy by these variables."
+note = "About the outbound proxy option. The page tells the user to also set a domain allow list. Bold marks and backticks removed from the quote."
+url = "https://www.daytona.io/docs/en/network-limits.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Platform telemetry to the Daytona-managed collector is not routed through your outbound proxy."
+url = "https://www.daytona.io/docs/en/network-limits.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Pages read: network-limits, isolation, secrets, sandboxes, api-keys, architecture. Network settings and mounted secrets are changed through the API with an API key that has write:sandboxes. No sentence says that code inside a sandbox cannot change its own network settings. The Tier 1 and Tier 2 sentence 'cannot be overridden at the sandbox level' is about API parameters, not about code in the sandbox."
+url = "https://www.daytona.io/docs/en/network-limits.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Code running in a sandbox cannot read another sandbox's filesystem or memory, is not on a shared network with other sandboxes, and its credentials and API access are scoped to its own organization."
+url = "https://www.daytona.io/docs/en/isolation.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Isolated container with dedicated namespaces and enforced resource limits. Code runs as root inside the sandbox without affecting the runner."
+note = "Table cell for the Container sandbox class. The runner is the vendor's host."
+url = "https://www.daytona.io/docs/en/isolation.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Each sandbox runs as an isolated instance with its own Linux namespaces for processes, network, filesystem mounts, and inter-process communication."
+url = "https://www.daytona.io/docs/en/architecture.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Organization isolation separates tenants."
+note = "The same paragraph says an API key from one organization cannot see or operate on another organization's resources."
+url = "https://www.daytona.io/docs/en/isolation.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "internal network"
+quote = "Outbound and inbound access are configured per sandbox; sandbox-to-sandbox networking is off unless sandboxes are explicitly linked."
+note = "The pages read have no sentence about a sandbox reaching the runner or the vendor's private network."
+url = "https://www.daytona.io/docs/en/isolation.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Enabling unrestricted network access may pose security risks when executing untrusted code."
+url = "https://www.daytona.io/docs/en/network-limits.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "For a secret without a host allowlist, that role or key can obtain the secret's value."
+note = "About any role or API key with write:sandboxes, which is enough to mount a secret. Link target removed from the quote."
+url = "https://www.daytona.io/docs/en/secrets.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "If an upstream response contains the real secret value, the proxy rewrites it back to the placeholder before the response reaches the sandbox."
+note = "Only the stored value is scrubbed. The page says nothing about a new token that a service returns in exchange for the key."
+url = "https://www.daytona.io/docs/en/secrets.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "Audit logs provide a detailed record of user and system activity across your organization."
+url = "https://www.daytona.io/docs/en/audit-logs.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "Secret values are masked in audit entries."
+url = "https://www.daytona.io/docs/en/secrets.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "compliance"
+quote = "Daytona's SOC 2 Type II examination is complete."
+note = "The trust center also lists GDPR, HIPAA, ISO/IEC 27001 and SOC 2 Type 1. Reports are on request."
+url = "https://trust.daytona.io/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "incident"
+quote = "On April 9, 2026, we patched a vulnerability that allowed API credentials passed via the Daytona CLI or SDK to be read from sandbox memory by anyone with shell access on the same sandbox."
+note = "Vendor's own advisory on its trust center."
+url = "https://trust.daytona.io/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "incident"
+quote = "We have no evidence of exploitation, and the Sysbox runtime isolation boundary was not breached."
+note = "Advisory on CVE-2026-31431. The only place read where the vendor names the container runtime."
+url = "https://trust.daytona.io/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "security testing"
+quote = "Probe, scan, or test the vulnerability of any Daytona system without written permission;"
+note = "Item in the list that starts 'You agree not to:' in section 8 of the terms of service."
+url = "https://www.daytona.io/terms-of-service"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "security testing"
+quote = "Test only against organizations, accounts, and sandboxes they own or created for testing; on encountering data belonging to another tenant, stop immediately, do not access it further, and include that in the report"
+note = "Safe harbour condition in the vendor's security policy."
+url = "https://github.com/daytona/.github/blob/main/SECURITY.md"
+read_on = "2026-11-21"
+hand_checked = false

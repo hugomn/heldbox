@@ -1,0 +1,181 @@
+# Promise registry: Cursor agent sandbox (local agents, terminal commands).
+#
+# Quotes were copied from the Markdown version of each docs page (page URL plus
+# ".md"), saved on 2026-11-21. Bold markers (**) and table cell borders were
+# removed; nothing else was changed. hand_checked stays false until a person
+# has re-read each one at the source.
+
+[product]
+id = "cursor"
+name = "Cursor agent sandbox"
+vendor = "Anysphere (Cursor)"
+family = "local"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  "Sandbox on by default: yes for new setups, with a caveat. The run modes page says Auto-review 'shipped as the recommended default' in version 3.6 (29 May 2026), and in that mode 'Other shell commands run in the sandbox when possible.' The agent security page still says 'By default, terminal commands need your approval.' The two pages do not agree on what the default is (https://cursor.com/docs/agent/security/run-modes and https://cursor.com/docs/agent/security, read 2026-11-21).",
+  "The sandbox covers terminal commands only: 'Sandboxing is a layer on top of Run Modes for shell commands.' The agent's own file tools, MCP tools and Fetch calls are governed by approvals and the classifier, not by the sandbox.",
+  "Recommended secure settings: an enterprise page, 'Security hardening', tells admins to 'Set the org Run Mode policy to Auto-review (not Run Everything) and enable sandboxing.' (https://cursor.com/docs/enterprise/security-hardening, read 2026-11-21). It adds no sandbox setting beyond the defaults, so entries below list both configurations unless a note says otherwise. Stricter options that the docs describe but do not recommend by name: Read Access 'Workspace', and network mode 'sandbox.json Only'.",
+  "Security testing by outsiders: the Terms of Service say you may not '(vi) probe, scan or attempt to penetrate the Service; (vii) provide to any third party the results of any benchmark tests of the Service, unless you include all necessary information for others to replicate the tests' (raw HTML of https://cursor.com/terms-of-service, read 2026-11-21). The security page invites reports: 'Found a vulnerability? Email security-reports@cursor.com with details and steps to reproduce.' (in the raw text the address is a mailto link). No safe-harbour sentence was found on the pages read.",
+  "The run modes page links to an engineering blog post (https://cursor.com/blog/agent-sandboxing). It was not read; only documentation pages were used.",
+]
+
+[[promise]]
+question = "A1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "A sandboxed command can work in your project, but it cannot freely read protected files, write outside approved paths, or contact arbitrary network destinations."
+note = "Approved paths by default are the workspace and temp folders: '`/tmp` and platform temp directories are writable unless disabled in `sandbox.json`.' A command that fails on this limit can be run again outside the sandbox after a classifier review, see 'failure behaviour' below."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "The agent can read files outside the workspace without approval. This is the default."
+note = "Table cell for Read Access mode 'System'. The sandbox.json reference adds: 'SSL certificate paths and `~/.ssh` are always readable when `readBoundary` is `\"system\"`.' The stricter mode is optional (Cursor 3.23 or later): with Read Access 'Workspace', 'On macOS and Linux, a sandboxed command can read the workspace, your Read Allowlist, and the system paths common tools need to run, like system libraries, toolchains, and certificate stores.'"
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "No sentence about the SSH agent, the Docker socket or other local sockets. Closest statements: on macOS the profile 'limits file access, network access, and other process behavior for the full subprocess tree', and the docs show how to pass `--user` to Docker from inside the sandbox, which suggests Docker can be used. Pages read: docs/agent/security, docs/agent/security/run-modes, docs/reference/sandbox, docs/reference/permissions, docs/agent/tools/terminal, docs/enterprise/security-hardening."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "The pages read describe no way to let a sandboxed command use a key without seeing it (no placeholder, no injecting proxy). Pages read: docs/agent/security, docs/agent/security/run-modes, docs/reference/sandbox, docs/reference/permissions, docs/agent/tools/terminal, docs/enterprise/security-hardening."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "No key-to-destination binding is described. Same pages read as for B1."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "Blocked by default, then opened by your network mode and `sandbox.json`."
+note = "Table cell for 'Network'; in the raw text `sandbox.json` is a Markdown link and the link target was removed from the quote. The default network mode is 'sandbox.json + Defaults': 'Your allowlist plus Cursor's built-in defaults for common package managers and language tools. This is the default.' That built-in list has about a hundred entries, including `github.com`, `*.githubusercontent.com`, `*.googleapis.com`, `gitlab.com` and `google.com`. The stricter mode is 'sandbox.json Only'. A third mode, 'Allow All', removes the limit. In `sandbox.json`, 'URL paths are ignored; matching is domain/IP only.'"
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "No sentence about name lookups, other ports or other protocols. The only related rule is about private addresses: 'Private/RFC 1918 addresses (`10.x`, `172.16.x`, `192.168.x`, `127.x`) and cloud metadata endpoints (`169.254.169.254`) are blocked by default to prevent SSRF.' Pages read: docs/agent/security, docs/agent/security/run-modes, docs/reference/sandbox."
+url = "https://cursor.com/docs/reference/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "Certain paths are always write-protected, regardless of your `sandbox.json` configuration:"
+note = "The list that follows includes `.cursor/*.json` and `.cursor/**/*.json` (where the project's `sandbox.json` and `permissions.json` live), `.vscode/**`, `.git/hooks/**`, `.git/config` and `.cursorignore`. The user-level file `~/.cursor/sandbox.json` is outside the workspace, so it falls under A1. Two things weaken this. First, the setting `\"insecure_none\"` 'disables the sandbox entirely' and a project file can set it. Second, the docs tell users to let the agent edit its own approval settings: 'Tell it something like \"I want every AWS CLI command to go through approval first,\" and it edits your `permissions.json` for you.' That edit goes through the agent's file tool, not through a sandboxed command."
+url = "https://cursor.com/docs/reference/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "They range from a simple allowlist to the Auto-review classifier, and they're best-effort guardrails rather than a hard security boundary."
+url = "https://cursor.com/docs/agent/security"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Auto-review is not a security boundary"
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "The classifier can make mistakes. It can allow a call you would have blocked, or block a call you would have allowed."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Treat both as steering, not enforcement."
+url = "https://cursor.com/docs/reference/permissions"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Layer controls for defense in depth: pair best-effort guardrails (Auto-review, allowlists, `.cursorignore`) with deterministic ones (approvals, hooks, sandboxing) rather than relying on a single layer."
+url = "https://cursor.com/docs/enterprise/security-hardening"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "If a sandboxed command fails on a sandbox restriction, such as a permission error, the agent can rerun it outside the sandbox. The classifier reviews that rerun."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "Commands that need more access, like full network access, writes outside the workspace, or privileged operations, can't use the sandbox, so they go to the classifier instead."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "If your kernel does not meet these requirements, Cursor falls back to asking for approval before running commands."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "Some commands need full system access and bypass the sandbox. Cursor will indicate when a command runs outside the sandbox and ask for your approval."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "When the classifier blocks a call, Cursor can try another approach. If the agent decides that the action makes sense despite what the classifier said, Cursor will show you an approval prompt."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "The classifier runs on the Cursor backend."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "Team-admin policies and Cursor's hardcoded security rules layer on top, so local files cannot weaken those protections."
+url = "https://cursor.com/docs/agent/security/run-modes"
+read_on = "2026-11-21"
+hand_checked = false

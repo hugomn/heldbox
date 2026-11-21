@@ -1,0 +1,205 @@
+# Promise registry: GitHub Copilot CLI local sandbox.
+#
+# Quotes were copied from the Markdown body of each docs.github.com article
+# (fetched through https://docs.github.com/api/article/body?pathname=...),
+# saved on 2026-11-21. Bold markers (**) were removed; nothing else was
+# changed. hand_checked stays false until a person has re-read each one at the
+# source.
+
+[product]
+id = "copilot-cli"
+name = "GitHub Copilot CLI local sandbox"
+vendor = "GitHub"
+family = "local"
+sandbox_on_by_default = false
+level = "promises-read"
+notes = [
+  "Sandbox on by default: no. 'Local sandboxing is turned off by default.' It is switched on with `/sandbox enable` or `--sandbox` (https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes, read 2026-11-21). Entries below describe the sandbox once it is on, with its default settings.",
+  "Recommended secure settings: none published as a set. The closest advice is 'Add restrictions when the repository is next to sensitive folders, does not need network access, or should not use your credentials.' (https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings, read 2026-11-21). Entries below therefore use only the 'defaults' configuration; stricter optional settings are named in the notes.",
+  "Protection differs by operating system. macOS uses Seatbelt, Linux uses bubblewrap, Windows uses a Windows 11 container feature. Several network statements hold on macOS and Linux and are stated not to hold on Windows.",
+  "The sandbox is built on Microsoft eXecution Container (MXC). The docs point readers to the microsoft/mxc repository 'for implementation details'. That repository was not read.",
+  "Security testing by outsiders: GitHub's bug bounty safe harbor says 'We consider security research and vulnerability disclosure activities conducted consistent with this policy to be “authorized” conduct under the Computer Fraud and Abuse Act, the DMCA, and other applicable computer use laws such as Cal. Penal Code 502(c).' (https://docs.github.com/en/site-policy/security-policies/github-bug-bounty-program-legal-safe-harbor, read 2026-11-21). Whether Copilot CLI is in the scope of the bug bounty program was not checked, and the Copilot product terms were not checked.",
+]
+
+[[promise]]
+question = "A1"
+status = "promised"
+configs = ["defaults"]
+quote = "The sandbox is deny-by-default: unless a path is explicitly granted, a command cannot use it."
+note = "Granted for writing by default: 'By default, sandboxed commands and tools can write within your current working directory and temporary folders.' Also the repository's `.git` directory and 'some build and package caches', and the docs warn that 'writable caches can be shared with commands you run outside the sandbox'. The operating system enforces this for shell commands only. The CLI's built-in file tools are not sandboxed, see the 'disclaimer' entries."
+url = "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/understanding-local-sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Some granted configuration files contain registry credentials, and writable caches can be shared with commands you run outside the sandbox."
+note = "This comes from the setting 'Allow dev tool access', which is 'Turned on by default' and gives sandboxed commands read access to developer-tool configuration and caches, including the tokens that package managers store. Reading is otherwise limited: 'This does not grant access to your entire home directory. Other paths are blocked unless you grant access.' Also readable by default: the whole Git repository above the working directory, the directories on `PATH`, and system locations. The limit goes away if the user turns 'Allow dev tool access' off."
+url = "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/understanding-local-sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults"]
+note = "No sentence about the SSH agent or the Docker socket. One host service is covered: 'On macOS, keychain access is turned off by default.' For servers on the same machine: 'Local network access is off.' Pages read: about-cloud-and-local-sandboxes, understanding-local-sandboxing, using-local-sandboxing, configuring-local-sandbox-settings."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["defaults"]
+quote = "Sandboxed processes receive placeholder values. A local proxy supplies the real credentials only in HTTPS request headers sent to approved destinations."
+note = "Covers Git and `gh` credentials by default, plus any environment variables the user chooses to mask. The docs state the limit: 'Masking protects only the configured environment variables and the enabled Git and `gh` authentication. It does not hide secrets in credential files, other environment variables, or remote MCP authentication.' See also A2: tokens stored by package managers are readable by default."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "promised"
+configs = ["defaults"]
+quote = "The proxy supplies each real value only to the HTTPS hosts you specify."
+note = "About masked environment variables. For the built-in credentials the destinations are fixed by GitHub: 'For `gh`, credentials are used only for `github.com`, `api.github.com`, and `uploads.github.com`.' and 'Git credentials retain their original host, port, and repository path restrictions.' A command that the user allows to run outside the sandbox loses this: 'Masked-variable host restrictions do not protect a command that runs outside the sandbox.'"
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/using-local-sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Outbound internet access is on by default."
+note = "There is no allowed list until the user adds one: 'With no allow rules, other hosts remain allowed unless a deny rule or another network restriction blocks them.' Once a list exists the docs do promise blocking: 'Once you add an Allow rule, hosts that do not match an allowed entry are blocked, except for the automatic localhost entries described below.'"
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/using-local-sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["defaults"]
+quote = "On macOS and Linux, the sandbox forces every connection through this proxy, so a program cannot avoid your host rules by connecting directly."
+note = "Only meaningful once the user has added host rules (see C1). Stated not to hold on Windows: 'As a result, programs that ignore the proxy settings on Windows can connect directly and get around your host rules.' No sentence mentions name lookups (DNS). With an upstream proxy, 'IP or CIDR deny rules cannot constrain the addresses it chooses.'"
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "silent"
+configs = ["defaults"]
+note = "No sentence says a sandboxed command cannot change or switch off the sandbox settings. Related statements: settings live in `~/.copilot/settings.json`, outside the working directory; 'Sandbox settings are not supported in repository-level settings files.'; the model may ask to leave the sandbox ('Let the model request that individual commands run outside the sandbox, subject to approval.'), which is on by default; and for enterprises, 'If enterprise managed settings require sandboxing, ordinary settings and startup options cannot turn it off.' Pages read: about-cloud-and-local-sandboxes, understanding-local-sandboxing, using-local-sandboxing, configuring-local-sandbox-settings."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Local sandboxing currently sits at the lighter-weight end of this spectrum: it restricts what a process can read, write, and reach on the network, but it does not run your commands inside a separate virtual machine or container."
+url = "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Because the CLI itself is not sandboxed, the operating-system sandbox never sees the file operations these tools perform and cannot constrain them. Instead, the built-in tools are coded to check the sandbox policy themselves and honor your configured settings on a best-effort basis."
+url = "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "On Windows, the sandbox relies on programs honoring the proxy settings. As a result, these controls do not provide the same protection against direct connections as on macOS and Linux."
+url = "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Remote MCP servers are never sandboxed."
+url = "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "It does not confirm that the sandbox is running or show every restriction that applies."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "When the sandbox blocks a command, Copilot can ask you to approve another attempt with broader access."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/using-local-sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "An approved command bypass skips credential masking and the sandbox proxy. The command runs with its ordinary environment, which can contain real secret values."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/using-local-sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "In Copilot CLI, a saved user preference to enable sandboxing is turned off for the current session if the host does not support it. A notice explains that shell commands and services will run without a sandbox."
+url = "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "If your host cannot support a requested feature, Copilot CLI reports the requirement instead of running the command with weaker restrictions."
+url = "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "Bypass requests are enabled by default and can be turned off in your sandbox settings."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/using-local-sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "A bypass only removes Copilot's own sandbox limits, not your operating system's."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "If enterprise managed settings set `sandbox.allowBypass` to `false`, you cannot approve individual commands to run outside the sandbox or disable sandboxing for the rest of the session."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "host services"
+quote = "On macOS, keychain access is turned off by default."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/configuring-local-sandbox-settings"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "Plaintext HTTP, request bodies, URLs, and signed requests do not receive the real value."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/using-local-sandboxing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "Masking protects only the configured environment variables and the enabled Git and `gh` authentication. It does not hide secrets in credential files, other environment variables, or remote MCP authentication."
+url = "https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/using-local-sandboxing"
+read_on = "2026-11-21"
+hand_checked = false

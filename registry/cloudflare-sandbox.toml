@@ -1,0 +1,268 @@
+# Promise registry: Cloudflare Sandbox SDK (sandboxes on Cloudflare Containers).
+#
+# Quotes were copied from the Markdown versions of the Cloudflare docs pages
+# (the docs URL with "index.md" added), saved on 2026-11-21. Quotes keep the
+# Markdown characters of the source (backticks, asterisks).
+#
+# The docs describe two generations. The current pages (/sandbox/ and
+# /containers/) describe `@cloudflare/sandbox` 1.0, where a Durable Object
+# starts a Container. The pages under /sandbox/sdk/ describe Sandbox SDK 0.x.
+# The two generations state DIFFERENT defaults for internet access. Each entry
+# says which generation it is about. Dynamic Workers (the second sandbox
+# environment on the same docs site) are not covered by these entries.
+# hand_checked stays false until a person has re-read each one at the source.
+
+[product]
+id = "cloudflare-sandbox"
+name = "Cloudflare Sandbox SDK"
+vendor = "Cloudflare"
+family = "hosted"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  '''Isolation technology as stated by the vendor: "Each container instance runs in a Firecracker microVM with its own kernel and network. No other workload on the Cloudflare network shares that kernel." (https://developers.cloudflare.com/containers/concepts/architecture/, read 2026-11-21).''',
+  '''Default for outbound network access: the two generations of the docs disagree. Current docs (1.0, Containers): "A Container starts with `enableInternet: false` by default, so it cannot reach the Internet." (https://developers.cloudflare.com/sandbox/concepts/security/, read 2026-11-21). Sandbox SDK 0.x docs: "By default, a Sandbox allows internet access, and you can set `deniedHosts` to disallow specific hosts or IPs:" (https://developers.cloudflare.com/sandbox/sdk/guides/outbound-traffic/, read 2026-11-21).''',
+  '''Testing by a customer, Self-Serve Subscription Agreement (last updated September 12, 2025), section 2.2.2 Benchmarking: "You are permitted to perform benchmark tests of our Services. If you disclose results of any benchmark tests of our Services performed by you or a third party under your direction, you (i) will include in any disclosure or otherwise make available all information necessary to replicate such benchmark tests, and (ii) agree that we may perform and disclose the results of benchmark tests of your services, irrespective of any restrictions on benchmarks in the terms governing your services." (https://www.cloudflare.com/terms/, read 2026-11-21).''',
+  '''Testing by a customer, Self-Serve Subscription Agreement, section 2.2.1 Restrictions: "Unless otherwise expressly permitted in writing by Cloudflare, you will not and you have no right to:" followed by a list that includes "(g) reverse engineer the Services;" and interfering with or disrupting the Services (https://www.cloudflare.com/terms/, read 2026-11-21).''',
+  '''Testing by a customer, scans and penetration testing policy: "Customers may conduct scans and penetration tests (with certain restrictions) on application and network-layer aspects of their own assets, such as their [zones](https://developers.cloudflare.com/fundamentals/concepts/accounts-and-zones/#zones) within their Cloudflare accounts, provided they adhere to Cloudflare's policy." and "Targets like `*.cloudflare.com` or other Cloudflare-owned destinations are only allowed as part of Cloudflare's Public Bug Bounty program." (https://developers.cloudflare.com/fundamentals/reference/scans-penetration/, read 2026-11-21). The policy is written for zones. It does not name Containers or sandboxes.''',
+  "Summary on permission: benchmarking is permitted by the agreement, with a duty to publish what is needed to replicate. Scans and penetration tests of the customer's own assets are permitted under the published policy without asking first. Anything aimed at Cloudflare-owned infrastructure (which is what a sandbox escape test would touch) is only allowed inside the public bug bounty program (https://hackerone.com/cloudflare). The HackerOne page is rendered by JavaScript and its rules were not read. https://www.cloudflare.com/disclosure/ (named in security.txt) returned a 404 page on 2026-11-21.",
+  "Audit log and approvals: the sandbox and containers pages read say nothing about an audit log or an approval step for sandbox actions. Logging outbound requests is left to the customer's own outbound handler.",
+]
+
+[[promise]]
+question = "A1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox. About the customer's own Worker the overview says: 'The code cannot directly read the memory or data of your application.'"
+url = "https://developers.cloudflare.com/sandbox/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Once a value is in the sandbox, all the code there can read it and send it anywhere the sandbox can reach."
+note = "Keeping a key outside the sandbox needs an outbound handler that the customer writes in their own Worker. Without one, any key passed in is readable."
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["secure"]
+quote = "**No token is exposed to the container.** The secret lives in the Worker's environment and is never passed into the sandbox."
+note = "Applies when the customer writes an outbound handler that adds the credential."
+url = "https://developers.cloudflare.com/containers/configuration/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["secure"]
+quote = "The sandbox never sees the real credential. Rotate the secret in your Worker's environment and every request uses the updated value."
+note = "Sandbox SDK 0.x page, same outbound handler pattern."
+url = "https://developers.cloudflare.com/sandbox/sdk/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "silent"
+configs = ["defaults"]
+note = "No credential feature is active by default, so there is nothing to scope."
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Check the hostname and protocol of every request before you add a credential. The intercept matches the TLS server name, but the request URL comes from the `Host` header, which code in the container controls."
+note = "Where a key goes is decided by the customer's own handler code. The platform does not promise it. The docs tell the customer what to check."
+url = "https://developers.cloudflare.com/containers/configuration/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "The handler fetches with the scheme that the container used, so a credential added to a plain HTTP request crosses the Internet unencrypted."
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "promised"
+configs = ["secure"]
+quote = '`redirect: "manual"` returns redirects to the container, so the credential does not follow a redirect to another host.'
+note = "True only if the customer's handler sets this option, as the example in the docs does."
+url = "https://developers.cloudflare.com/containers/configuration/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "A Container starts with `enableInternet: false` by default, so it cannot reach the Internet."
+note = "Current docs (1.0, Containers started from a Durable Object). The 0.x docs state the opposite default, see the next entry."
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "By default, a Sandbox allows internet access, and you can set `deniedHosts` to disallow specific hosts or IPs:"
+note = "Sandbox SDK 0.x docs. In 0.x internet access is open unless `enableInternet = false` is set."
+url = "https://developers.cloudflare.com/sandbox/sdk/guides/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["secure"]
+quote = "When `enableInternet` is `false`, only traffic that an intercept handles can leave the container."
+note = "The allowlist is the set of hosts the customer intercepts and forwards from their own Worker."
+url = "https://developers.cloudflare.com/containers/configuration/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["secure"]
+quote = "If you start the container with `enableInternet: false`, that traffic is denied. DNS lookups never reach a public resolver, so DNS cannot carry data out of the container."
+note = "'That traffic' is traffic that is not HTTP or HTTPS. Current docs (Containers)."
+url = "https://developers.cloudflare.com/containers/configuration/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "While `enableInternet` is `true`, all other connections reach the Internet directly, including connections on other ports."
+note = "Applies to any setup that turns internet access on and uses intercepts as a deny list."
+url = "https://developers.cloudflare.com/containers/configuration/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "A handler receives only the connections that its intercept covers. With Internet access on, every other connection goes out directly."
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Only ports `80`, `443`, and DNS are available, and DNS queries use Cloudflare's DNS servers."
+note = "Sandbox SDK 0.x docs, said of `enableInternet = false`. In 0.x DNS stays available, while the current Containers docs say DNS lookups never reach a public resolver."
+url = "https://developers.cloudflare.com/sandbox/sdk/guides/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "No sentence says that code in the sandbox cannot change the network settings. The nearest statements are that an outbound handler 'runs inside the Workers runtime, outside the container sandbox' and that '`enableInternet` takes effect when the container starts'. Pages read: sandbox security, credentials and network access, containers outbound traffic, containers architecture, SDK 0.x security model and outbound traffic."
+url = "https://developers.cloudflare.com/containers/configuration/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Each instance is a microVM with its own kernel and network, so no other workload shares it."
+url = "https://developers.cloudflare.com/sandbox/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Cloudflare isolates the sandbox from your Worker and from other sandboxes."
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Isolation does not limit what the code does inside its own sandbox. Assume that the code uses everything it can reach there, including the files, credentials, and network access that your Worker provides."
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "In a deployed sandbox, every process has the same Linux capabilities as `root`, so file permissions do not restrict it, and it can switch back to `root`."
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Sandbox IDs provide basic access control but aren't cryptographically secure. Add application-level authentication:"
+note = "Sandbox SDK 0.x docs."
+url = "https://developers.cloudflare.com/sandbox/sdk/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Each destination you allow gives the code a way to send out what it can read."
+url = "https://developers.cloudflare.com/sandbox/concepts/security/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "A sandbox container uses the [Durable Object scheduling policy](https://developers.cloudflare.com/containers/configuration/scheduling-policy/#use-the-durable-object-scheduling-policy), which is in public beta."
+url = "https://developers.cloudflare.com/sandbox/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "You cannot remove an intercept while the container runs, so replace it with a handler that denies requests instead."
+url = "https://developers.cloudflare.com/containers/configuration/outbound-traffic/"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "The entrypoint allows only `GET /user`, so code in the sandbox cannot use the token for anything else. Allow each request your code needs, and nothing more."
+note = "The pages read say nothing about tokens that a destination returns in exchange for an injected key. The advice given is to allow only the exact requests needed, in the customer's own handler."
+url = "https://developers.cloudflare.com/sandbox/network/call-an-authenticated-api/"
+read_on = "2026-11-21"
+hand_checked = false

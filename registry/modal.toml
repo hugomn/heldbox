@@ -1,0 +1,271 @@
+# Promise registry: Modal Sandboxes.
+#
+# Quotes were copied from the Markdown versions of the Modal docs pages
+# (the docs URL with ".md" added), saved on 2026-11-21. The source wraps lines
+# at about 80 characters, so a quote here may be several source lines joined
+# with a space. Markdown characters (backticks, asterisks) are kept.
+# hand_checked stays false until a person has re-read each one at the source.
+
+[product]
+id = "modal"
+name = "Modal Sandboxes"
+vendor = "Modal Labs"
+family = "hosted"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  '''Isolation technology as stated by the vendor: "Modal Sandboxes are isolated from the host and from other workloads by one of the two [runtimes](/docs/guide/sandboxes#runtimes) we offer:" gVisor, or a virtual machine under the Linux KVM hypervisor. The runtime is chosen with the `runtime` parameter, "or leave unset to let Modal choose for you" (https://modal.com/docs/guide/sandbox-networking and https://modal.com/docs/guide/sandbox, read 2026-11-21).''',
+  '''Default for outbound network access: open. "By default, Sandboxes can make outbound connections to any public IP address." (https://modal.com/docs/guide/sandbox-networking, read 2026-11-21).''',
+  '''Testing by a customer, Terms of Service: the terms have no sentence about benchmarking, security testing, scanning or penetration tests by a customer, and no sentence that asks for written permission. The restrictions clause says: "Customer agrees not to (and will not allow any third party to): (a) remove or otherwise alter any proprietary notices or labels from the Service or any portion thereof; (b) reverse engineer, decompile, disassemble, or otherwise attempt to discover the underlying structure, ideas, or algorithms of the Service or any software used to provide or make the Service available;" and the list of prohibited purposes includes "denial of service attacks" (https://modal.com/legal/terms, read 2026-11-21).''',
+  '''Testing by a customer, security policy: "We welcome responsible disclosure from the security community and run a private bug bounty program through HackerOne. To participate, email <security@modal.com> with your HackerOne username and we will send an invite. When performing security research, you must use a Modal Workspace whose name ends in `-H1-<username>`, where `<username>` is your HackerOne username." (https://modal.com/docs/guide/security, read 2026-11-21).''',
+  "Summary on permission: the terms are silent on testing and benchmarking. The security page sets a condition for security research: it must happen in a specially named workspace, inside a private HackerOne program that needs an invite from Modal. So security testing of the service in practice needs contact with Modal first. Benchmarking of documented behaviour is not addressed by any clause read.",
+  "No acceptable use policy page was found: https://modal.com/legal/acceptable-use-policy returned a 404 page on 2026-11-21.",
+]
+
+[[promise]]
+question = "A1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox. About the customer's other Modal resources the page says a default Sandbox has no ability to 'access your Modal resources' (see the tenant isolation entries)."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Passing API keys to such code as environment variables is risky: any process in the Sandbox can read its own environment and exfiltrate the keys."
+note = "The normal way to give a Sandbox a key is a Secret, which becomes environment variables. Secret injection is a separate beta feature."
+url = "https://modal.com/docs/guide/sandbox-secret-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["secure"]
+quote = "An Outbound Policy lets a Sandbox call external HTTPS APIs that require authentication without the API key ever being visible inside the Sandbox."
+note = "Beta feature. The page says: 'This feature is experimental and the API is subject to change.'"
+url = "https://modal.com/docs/guide/sandbox-secret-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["secure"]
+quote = "This policy is invisible from the Sandbox: none of the secrets used in any header replacements are added to the Sandbox environment."
+url = "https://modal.com/docs/guide/sandbox-secret-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "silent"
+configs = ["defaults"]
+note = "No credential injection is active by default, so there is nothing to scope."
+url = "https://modal.com/docs/guide/sandbox-secret-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "promised"
+configs = ["secure"]
+quote = "If the domain does not match any rule, the connection is passed through untouched."
+note = "Headers are injected only into requests to the domains named in the policy. The domain is read from the SNI of the TLS handshake."
+url = "https://modal.com/docs/guide/sandbox-secret-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "An Outbound Policy cannot be combined with `block_network`, `outbound_domain_allowlist`, `outbound_cidr_allowlist`, the experimental `proxy_traffic_via_sidecar` option, or [memory snapshots](/docs/guide/sandbox-snapshots) (`enable_snapshot`)."
+note = "So a Sandbox that uses secret injection cannot also use the network allowlists. Its other outbound traffic stays open."
+url = "https://modal.com/docs/guide/sandbox-secret-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "An Outbound Policy can only be applied to the main Sandbox container. [Sidecar](/docs/guide/sandbox-sidecars) containers are not covered."
+url = "https://modal.com/docs/guide/sandbox-secret-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "By default, Sandboxes can make outbound connections to any public IP address."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["secure"]
+quote = "All traffic to IPs outside these ranges (except traffic allowed by `outbound_domain_allowlist`) is blocked."
+note = "IP-range allowlist (`outbound_cidr_allowlist`)."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["secure"]
+quote = "**TLS (port 443)** connections are allowed only to the listed domains, or to IPs on a CIDR allowlist. Other connections are blocked and logged to the Sandbox's system output stream."
+note = "Domain allowlist (`outbound_domain_allowlist`), marked Beta."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "Currently, DNS traffic is allowed without restriction except when all outbound traffic is blocked."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["secure"]
+quote = "**Non-TLS traffic** (HTTP, raw TCP, UDP) to IPs that are not on a CIDR allowlist is **blocked**."
+note = "Said of a Sandbox with a domain allowlist. DNS is the stated exception, see the entry above."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Many providers reject mismatched requests, but the allowlist itself does not prevent the mismatch."
+note = "Domain fronting. The page explains: 'A Sandbox can reach a non-allowlisted domain there by sending an allowlisted SNI with the other name in the `Host` header, a technique called *domain fronting*.'"
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "TLS traffic is not decrypted, so the `Host` header, URL path, and body are never inspected."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "`inbound_cidr_allowlist` is not enforced on unencrypted tunnels (`unencrypted_ports`), which accept connections from any IP address."
+note = "About inbound connections, not outbound. Recorded because it is a stated exception to a network limit."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "No sentence says that code in the Sandbox cannot change or switch off the network policy. The pages say the policy is changed through the Modal API from outside, and that a default Sandbox has no ability to access the customer's Modal resources. Pages read: sandbox networking and security, sandboxes guide, secret injection, security and privacy, secrets, audit logs."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Each container runs in its own sandbox, isolated from the host, using primitives like [gVisor](https://github.com/google/gvisor) or microVMs."
+url = "https://modal.com/docs/guide/security"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Sandboxes are built to be secure-by-default, meaning that a default Sandbox has no ability to accept incoming network connections or access your Modal resources."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "As a result, the blast radius of any malicious code will be limited to the Sandbox itself."
+note = "The sentence before it: Sandboxes are not authorized to access other resources in the Modal workspace the way Modal Functions are by default."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "Audit logs give your workspace an append-only record of the sensitive actions that change its state"
+note = "Enterprise plan only. Recorded actions include `sandbox.create` and `sandbox.terminate`."
+url = "https://modal.com/docs/guide/audit-logs"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "Note: **container runtime activity is not audited.**"
+note = "The note goes on to say that Sandbox `exec` calls are not in the audit log and are captured in Sandbox logs."
+url = "https://modal.com/docs/guide/audit-logs"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "This feature is experimental and the API is subject to change. There are currently several [known limitations](#limitations)."
+note = "Said of Sandbox Secret Injection (Outbound Policy)."
+url = "https://modal.com/docs/guide/sandbox-secret-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Only HTTPS on port 443 is eligible for injection. Plain HTTP, other ports, and non-TLS protocols are never terminated or modified."
+url = "https://modal.com/docs/guide/sandbox-secret-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "The new policy takes effect immediately. Established connections that the new policy no longer permits are terminated."
+note = "Said of replacing the outbound network policy of a running Sandbox, an API the page marks as experimental."
+url = "https://modal.com/docs/guide/sandbox-networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "bug bounty"
+quote = "When performing security research, you must use a Modal Workspace whose name ends in `-H1-<username>`, where `<username>` is your HackerOne username."
+url = "https://modal.com/docs/guide/security"
+read_on = "2026-11-21"
+hand_checked = false

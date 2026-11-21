@@ -9,6 +9,7 @@ id = "claude-code"
 name = "Claude Code sandbox"
 vendor = "Anthropic"
 family = "local"
+level = "tested"
 sandbox_on_by_default = false
 
 [[promise]]

@@ -1,0 +1,217 @@
+# Promise registry: Gemini CLI sandbox.
+#
+# Quotes were copied from the raw Markdown of the Gemini CLI documentation
+# (https://geminicli.com/docs/<page>.md, the same files as docs/ in
+# github.com/google-gemini/gemini-cli), downloaded on 2026-11-21. Nothing was
+# run or tested. hand_checked stays false until a person has re-read each quote.
+#
+# "defaults" means the sandbox switched on (`--sandbox`) with default settings.
+# The default method depends on the platform: Seatbelt with the
+# `permissive-open` profile on macOS, a Docker or Podman container elsewhere.
+# "secure" means the settings in the vendor's enterprise guide
+# (`"tools": {"sandbox": "docker"}`) and its advice to use the most restrictive
+# profile.
+
+[product]
+id = "gemini-cli"
+name = "Gemini CLI sandbox"
+vendor = "Google"
+family = "local"
+sandbox_on_by_default = false
+level = "promises-read"
+notes = [
+  "Name and status: Gemini CLI was NOT replaced as a whole. The banner on https://geminicli.com/docs/cli/sandbox/ reads 'Unpaid tier and Google One users: Gemini CLI was replaced by Antigravity CLI on June 18th, 2026.' (text taken from the page HTML with tags removed) The repository README says free individual access and Google AI Pro / Ultra moved to Antigravity CLI on June 18, 2026, and that Gemini CLI is now 'maintained for enterprise Gemini Code Assist workflows on Google Cloud'. The Google Developers Blog post of 19 May 2026 (https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) says enterprise access 'remains unchanged'. All read 2026-11-21.",
+  "This entry is for Gemini CLI (`gemini`), which is still released. The name of this product did not change. Antigravity CLI (`agy`) is a separate Google product with its own, different sandbox page (https://antigravity.google/docs/sandbox, read 2026-11-21): it uses Linux namespaces, macOS `sandbox-exec` and Windows AppContainer instead of containers, says 'Sensitive files such as `~/.ssh` and `.env` are blocked' and 'Sandboxed commands run without network access by default', and its `enableTerminalSandbox` setting defaults to false outside `auto` mode. It has no entry in this registry yet.",
+  "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
+  "Latest stable release: v0.70.0, published 2026-11-19 (GitHub API, repos/google-gemini/gemini-cli/releases/latest, read 2026-11-21). Nightly and preview builds of v0.71.0 also exist.",
+  "sandbox_on_by_default is false. The configuration page says: 'Sandboxing is disabled by default, but you can enable it in a few ways:' and also 'Sandbox is enabled when using `--yolo` or `--approval-mode=yolo` by default.'",
+  "Recommended secure settings: yes, in part. The enterprise guide (https://geminicli.com/docs/cli/enterprise) has a section 'Enforcing sandboxing for security' and an example system settings.json with `\"sandbox\": \"docker\"`. The sandbox page says 'Use the most restrictive profile that allows your work.'",
+  "Security policy (SECURITY.md): report through https://g.co/vulnz; 'The Google Security Team will respond within 5 working days of your report on g.co/vulnz.' Coordination and disclosure happen on GitHub, including GitHub Security Advisory.",
+  "The sandbox page on geminicli.com is slightly behind docs/cli/sandbox.md on the main branch (the repository version adds paragraphs on IDE integration and gVisor networking). Quotes below were matched against the website version unless the url points to GitHub.",
+]
+
+[[promise]]
+question = "A1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "By default, the sandbox only has access to the current project workspace."
+note = "The contributing guide says container sandboxes also mount the system temp directory with read-write access, and the configuration page says the macOS default profile confines writes to the project folder and a few other folders. On macOS this sentence does not hold for reads; see A2."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "**Default profile**: `permissive-open` - denies operations by default; confines writes to the project directory while allowing broad file reads and network access."
+note = "Line wraps removed. macOS Seatbelt default. For container sandboxes the page says the project folder is mounted and the AI works 'while remaining isolated from the rest of your system'; see the 'container isolation' entry below. The stricter macOS profile `strict-open` 'restricts both reads and writes to the working directory' (contributing guide)."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Pages read: docs/cli/sandbox, docs/reference/configuration, docs/cli/enterprise, docs/contributing, docs/ide-integration, plus a search of the full docs export (https://geminicli.com/llms.txt) for 'sandbox'. No sentence on these pages says the SSH agent or the Docker socket is blocked. The release notes mention a change titled 'macOS Seatbelt Sandbox: Isolated Docker and container runtime sockets and binaries to restrict container runtime access in the macOS sandbox', which is a changelog line and not a statement on the sandbox page. The sandbox page explains that running the CLI itself inside a container requires sharing the host's Docker socket."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Same pages as A3. The sandbox has no feature that lets a command use a key without seeing it. The docs describe a separate, best-effort redaction of secret-looking environment variables; see the 'environment variables' entries below."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Same pages as A3. Nothing ties a key to a destination."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "`permissive-open` (default): Write restrictions, network allowed"
+note = "List item with no full stop. macOS Seatbelt default. The docs contradict themselves here: the configuration page lists `tools.sandboxNetworkAccess` ('Whether the sandbox is allowed to access the network.') with default `false`. For container sandboxes the pages read do not state a network default. Restricting sites needs a proxy the user supplies; see 'network proxy' below."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Same pages as A3. Nothing about name lookups or other ports. The example proxy script is described as one that 'only allows `HTTPS` connections to `example.com:443` and declines all other requests', which is about the example, not about the sandbox."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Same pages as A3. No sentence says a sandboxed command cannot change the sandbox settings. The docs place custom sandbox files inside the project (`.gemini/sandbox-macos-<profile>.sb`, `.gemini/sandbox.Dockerfile`, `.gemini/sandbox.bashrc`), which is the folder the sandbox may write to, and do not say these are protected. The enterprise guide warns that its controls are not a foolproof boundary; see 'disclaimer' below."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Sandboxing reduces but doesn't eliminate all risks."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "However, they should not be considered a foolproof security boundary."
+note = "Line wrap and Markdown quote marks removed. 'They' are the enterprise configuration patterns, which include forcing the sandbox on. The warning continues: 'A determined user with sufficient privileges on their local machine may still be able to circumvent these configurations.'"
+url = "https://geminicli.com/docs/cli/enterprise"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "defaults"
+quote = "Sandboxing is disabled by default, but you can enable it in a few ways:"
+note = "The list that follows includes: 'Sandbox is enabled when using `--yolo` or `--approval-mode=yolo` by default.'"
+url = "https://geminicli.com/docs/reference/configuration"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "container isolation"
+quote = "This allows the AI to seamlessly read and modify your project files while remaining isolated from the rest of your system."
+note = "Line wrap removed. About Docker and Podman sandboxes."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "network proxy"
+quote = "All sandboxing methods, including macOS Seatbelt using `*-proxied` profiles, support restricting outbound network traffic through a custom proxy server that can be specified as `GEMINI_SANDBOX_PROXY_COMMAND=<command>`, where `<command>` must start a proxy server that listens on `:::8877` for relevant requests."
+note = "Line wraps removed. The allowed-site list is whatever the user's own proxy program enforces; Gemini CLI ships only an example script."
+url = "https://geminicli.com/docs/contributing"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "**Approval**: If you approve the expansion, the command is executed with the extended permissions for that specific run."
+note = "Line wrap removed. Step 3 of 'How sandbox expansion works'."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "When a sandboxed command fails due to permission restrictions (like restricted file paths or network access), or when a command is proactively identified as requiring extra permissions (like `npm install`), Gemini CLI will present you with a \"Sandbox Expansion Request.\""
+note = "Line wraps removed."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "settings"
+quote = "This is useful for advanced configurations, such as disabling security features for specific use cases."
+note = "Line wrap removed. About the `SANDBOX_FLAGS` environment variable, which adds flags to the `docker` or `podman` command."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "settings"
+quote = "If you experience issues with tool sandboxing or prefer full-process isolation, you can disable it by setting `security.toolSandboxing` to `false` in your `settings.json` file."
+note = "Line wraps removed. The configuration page lists `security.toolSandboxing` with default `false` and calls `tools.sandbox` the 'Legacy full-process sandbox execution environment'."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "side effects"
+quote = "Even after the sandbox session ends, files created or modified by the sandbox will retain their \"Low\" integrity level."
+note = "Line wrap removed. Windows native sandbox. In the raw file the body of the Windows section is replaced by '...' before this troubleshooting part."
+url = "https://geminicli.com/docs/cli/sandbox"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "environment variables"
+quote = "To prevent accidental leakage of sensitive information, Gemini CLI automatically redacts potential secrets from environment variables when executing tools (such as shell commands)."
+note = "Line wraps removed. The next sentence calls it 'best effort'. The hooks page contradicts 'automatically'; see the next entry."
+url = "https://geminicli.com/docs/reference/configuration"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "environment variables"
+quote = "**Disabled by Default**: Environment redaction is currently **OFF by default**."
+note = "Line wrap and Markdown quote marks removed. Found in the full docs export (https://geminicli.com/llms.txt) in the hooks section 'Sanitize environment'; the single page was not saved separately."
+url = "https://geminicli.com/llms.txt"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "For auditing and monitoring purposes, you can configure Gemini CLI to send telemetry data to a central location."
+note = "Line wrap removed. Telemetry is opt-in; the docs describe no log of sandbox denials."
+url = "https://geminicli.com/docs/cli/enterprise"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "host services"
+quote = "The companion's port and authentication token stay on the host; only the IDE calls that Gemini CLI needs are relayed."
+note = "Line wrap removed. About the IDE connection in container sandboxes. This paragraph is in the repository version of the page and not yet on geminicli.com."
+url = "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/sandbox.md"
+read_on = "2026-11-21"
+hand_checked = false

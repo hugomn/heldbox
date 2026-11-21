@@ -1,0 +1,256 @@
+# Promise registry: Sandboxer (hosted sandboxes).
+#
+# Quotes were copied from the raw Markdown of the vendor's docs and guides
+# (the ".md" version of each page) and from the HTML of the terms and
+# acceptable use pages. Raw copies are in bigidea/sources/sandboxer/. Markdown
+# marks and HTML tags were removed from some quotes. Nothing was tested.
+# hand_checked stays false until a person has re-read each one at the source.
+
+[product]
+id = "sandboxer"
+name = "Sandboxer"
+vendor = "North Bay Opco I, Inc."
+family = "hosted"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  "Isolation technology as stated: 'Each sandbox is a separate Cloud Hypervisor microVM with its own kernel.' (https://sandboxer.com/docs/security.md, read 2026-11-21).",
+  "Default for outbound network access: open. 'There is no egress allowlist, domain filter or outbound firewall setting in Sandboxer. Outbound traffic is open by default.' The vendor's documented way to restrict it is ufw inside the VM, and it lists three limits of that method (https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md, read 2026-11-21). The \"secure\" entries below are about that ufw recipe.",
+  "No feature that lets code use a key without seeing it was found. Variables and secret files are written into the sandbox. The vendor's advice is to pass no secrets (noEnv) or narrow, short-lived keys.",
+  "Testing, acceptable use policy: 'Testing the security of Sandboxer itself is welcome under our disclosure policy. Stay within its scope, never access other customers' data, and report what you find to security@sandboxer.com.' The same page forbids to 'Try to break out of your sandbox, reach other customers' sandboxes or data, or access our internal networks and hosts.' (https://sandboxer.com/acceptable-use, last updated November 2, 2026, read 2026-11-21).",
+  "Testing, disclosure policy: 'Safe harbour. If you act in good faith, stay in scope, avoid privacy violations and service disruption, and give us reasonable time to fix an issue before disclosing it, we won't pursue legal action against you for your research. Testing that follows this policy is authorized under our Acceptable Use Policy.' In scope: 'Escaping a sandbox to its host, or reaching another customer's sandbox, data or traffic.' Out of scope: 'Anything that needs access to another customer's account or sandboxes. Test only against sandboxes you own.' and denial of service and load testing (https://sandboxer.com/docs/security.md, read 2026-11-21). No reward is offered.",
+  "Testing, terms of service: section 4 says 'You must follow the Acceptable Use Policy, which is part of these Terms.' The terms have no clause of their own on security testing or benchmarking (https://sandboxer.com/terms, last updated November 2, 2026, read 2026-11-21).",
+  "Position on testing by a customer on their own account: allowed without written permission when it follows the disclosure policy (own sandboxes only, no denial of service or load testing, findings reported to the vendor before disclosure).",
+  "Who is behind it: the terms name 'North Bay Opco I, Inc., a Delaware corporation' with a Miami, Florida mailing address, governed by Florida law. The page footer says 'From North Bay Ventures'.",
+  "No compliance claim (SOC 2, ISO 27001) was found in the pages read.",
+]
+
+[[promise]]
+question = "A1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox. For the vendor's own host see D1 and the internal network entries below."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "Treat anything you put in the sandbox as readable by the agent."
+note = "The page adds that the agent runs as user with sudo, so file modes do not protect a secret from it. No placeholder or proxy feature was found."
+url = "https://sandboxer.com/guides/pass-secrets-to-a-sandbox-safely.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Environment variables and secret files are written into a sandbox only when its environment passes them."
+note = "By default a sandbox gets the variables and secret files of its environment as real values. Link target removed from the quote."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "Code that has read a secret can send it out. Filter egress, or assume anything inside can leave."
+note = "From a vendor guide. No feature ties a key to a destination."
+url = "https://sandboxer.com/guides/best-ways-to-run-untrusted-code-safely.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "There is no egress allowlist, domain filter or outbound firewall setting in Sandboxer."
+note = "The next sentence is: 'Outbound traffic is open by default.' Bold marks removed from the quote."
+url = "https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Outbound traffic is open by default, except SMTP port 25, other sandboxes, the host and internal networks."
+url = "https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["secure"]
+quote = "To allow only certain hosts, set ufw's outgoing policy to deny inside the VM and allow the addresses you need."
+note = "The vendor offers no allow list of its own. This is a recipe the user runs inside the VM, so it is a how-to and not a vendor promise. ufw matches IP addresses, not names."
+url = "https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Docker containers skip these rules."
+note = "About the ufw recipe. The page says a container could still fetch a page with outbound denied in ufw. Bold marks removed from the quote."
+url = "https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "The only internal address a sandbox can reach is the node's DNS relay."
+note = "Name lookups go to the node's relay. The page does not say the relay filters names."
+url = "https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "promised"
+configs = ["defaults"]
+quote = "The agent inside the VM talks to the host over vsock, not the network."
+note = "About the vendor's host controls. The security page (https://sandboxer.com/docs/security.md) goes further under the lead 'No control channel on the network.': it says that nothing on the sandbox's network, including code you run as root, can reach the host's control API. That sentence is not quoted here because it contains long dashes."
+url = "https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "documented_limit"
+configs = ["secure"]
+quote = "The default user has passwordless sudo, so code that runs as user can turn the firewall off again."
+note = "About the ufw recipe. Follows the bold lead 'Root can undo it.' Backticks removed from the quote."
+url = "https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Each sandbox is a separate Cloud Hypervisor microVM with its own kernel. There is no shared kernel between sandboxes, unlike container-based platforms."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "The design assumes the code inside is hostile."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "In our test, traffic between two sandboxes was blocked on both private IPv4 and public IPv6, even with the port open in ufw."
+note = "The security page table says: Sandbox to another sandbox, Blocked, VMs have no shared bridge."
+url = "https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "internal network"
+quote = "Connections to the gateway, RFC 1918 ranges, 100.100.100.100 and 169.254.169.254 all failed in our test."
+note = "The security page table says: Sandbox to host and internal networks (RFC 1918, our tailnet), Blocked, except the node's DNS relay."
+url = "https://sandboxer.com/guides/what-can-reach-a-sandbox-and-what-it-can-reach.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "internal network"
+quote = "Outbound traffic shares the node's IPv4 address and IPv6 /64 with the other sandboxes on that node, so outside services that rate-limit per IP (Docker Hub pulls, speed tests) see one shared limit."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "It can't read or change your account, billing, teammates, webhooks, alerts or API keys; those calls answer 403 (API keys)."
+note = "About SANDBOXER_TOKEN, the key every sandbox gets for calls about itself. The docs say nothing about tokens obtained through a key. Link target removed from the quote."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "Don't pass your account keys into a sandbox; give code there a key with only the actions it needs and a short TTL."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "secrets"
+quote = "noEnv sandboxes and environments marked safe for third parties receive none of your secrets or credentials."
+note = "Bold marks and backticks removed from the quote."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "monitoring"
+quote = "To detect abuse such as cryptocurrency mining, we monitor resource use and the addresses and hostnames sandboxes connect to (from DNS lookups and the TLS handshake, never the content of the traffic)."
+url = "https://sandboxer.com/acceptable-use"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "Billing and audit records are kept; see the Privacy Policy."
+note = "About records kept after an account is erased. No customer-facing audit log was found in the pages read. Link target removed from the quote."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = 'The Service is provided "as is" and "as available".'
+url = "https://sandboxer.com/terms"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Docker can bypass ufw rules on some setups."
+note = "About the inbound firewall of the VM, from a vendor guide in llms-full.txt. Link target removed from the quote."
+url = "https://sandboxer.com/llms-full.txt"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "security testing"
+quote = "Testing the security of Sandboxer itself is welcome under our disclosure policy."
+url = "https://sandboxer.com/acceptable-use"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "security testing"
+quote = "Testing that follows this policy is authorized under our Acceptable Use Policy."
+url = "https://sandboxer.com/docs/security.md"
+read_on = "2026-11-21"
+hand_checked = false

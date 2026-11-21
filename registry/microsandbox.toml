@@ -1,0 +1,248 @@
+# Promise registry: microsandbox.
+#
+# Quotes were copied from the raw Markdown of the microsandbox documentation
+# (https://docs.microsandbox.dev/<page>.md) and from README.md and SECURITY.md
+# in github.com/superradcompany/microsandbox, all downloaded on 2026-11-21.
+# Nothing was run or tested. hand_checked stays false until a person has
+# re-read each quote.
+#
+# "defaults" means a sandbox created with no custom policy. "secure" means the
+# settings on the vendor's own Hardening page (security/hardening): network off
+# or deny-by-default egress, non-root user with the restricted profile,
+# read-only mounts, secrets with narrow allow lists.
+#
+# microsandbox runs each workload in a small virtual machine on the user's own
+# computer, so "the project" is only present inside the sandbox if the user
+# mounts it.
+
+[product]
+id = "microsandbox"
+name = "microsandbox"
+vendor = "Super Rad Company (superradcompany)"
+family = "local"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
+  "Latest release: v0.7.16, published 2026-11-18 (GitHub API, repos/superradcompany/microsandbox/releases/latest, read 2026-11-21). The docs folder in the repository already holds a changelog page named v0.8.0.",
+  "The repository github.com/zerocore-ai/microsandbox redirects to github.com/superradcompany/microsandbox (GitHub API, read 2026-11-21).",
+  "The product is a sandbox, so there is nothing to switch on: sandbox_on_by_default is true. A managed cloud version also exists; this entry is about the local product.",
+  "Recommended secure settings: yes. The page https://docs.microsandbox.dev/security/hardening lists them and ends with a 'Choosing a posture' table. For 'Untrusted code / AI agent with internet' it gives: default network or deny-by-default allowlist, non-root plus restricted profile, read-only mounts.",
+  "Security policy (SECURITY.md): report through GitHub private vulnerability reporting or by email to security@superrad.company, not in public. Targets: acknowledgment within 3 business days, triage within 7 days, critical fixes within 30 days, default 90-day embargo. No paid bug bounty. It lists 'Network policy or egress-filter bypass' and 'Secret or credential leakage outside the intended boundary' as in scope.",
+  "The README says: 'Microsandbox is still **beta software**. Expect breaking changes, missing features, and rough edges.'",
+]
+
+[[promise]]
+question = "A1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "The guest sees only its image plus whatever you explicitly mount."
+note = "Nothing of the user's machine is writable unless the user mounts it. For a folder that is mounted read-only, the filesystem page says: 'A read-only mount is enforced on the host side, so even a privileged guest process that tries to remount inside the VM still cannot write through it.'"
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "Nothing else of your host disk is visible."
+note = "'Else' refers to the image and whatever the user explicitly mounts. The next sentence reads: 'There is no implicit passthrough of host paths, environment, or credentials into the guest.'"
+url = "https://docs.microsandbox.dev/security/filesystem"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "No host PCI devices, no host sockets, and no shared memory beyond these devices."
+note = "The overview adds: 'It cannot make host syscalls, read host memory, or open host connections on its own.' A host Unix socket can be connected on purpose with the `--vsock` option (networking/host-sockets); that is opt-in. Services listening on the host's network are denied by the default network policy (see C1)."
+url = "https://docs.microsandbox.dev/security/isolation"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "Credentials you bind never enter the VM."
+note = "Applies to credentials bound with the secrets feature. The secret-handling page states the limits: 'This does not protect credentials separately supplied to the guest or returned by an allowed endpoint.'"
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "A bound credential is only revealed at the host you allow it for."
+note = "The secret-handling page lists the checks (allowed host, DNS pin, TLS identity, authority, header scope) and says: 'Detected requests to disallowed hosts are blocked by default; explicitly permitted passthrough sends only the placeholder.' It needs TLS inspection for that host."
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "The public internet is reachable, but private ranges, loopback, link-local, cloud metadata, and your host are all denied."
+note = "By default there is no list of allowed sites: any public address is reachable. An allowlist is one of the vendor's hardening settings; see the 'network (secure settings)' entries below."
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "microsandbox either refuses other transports at the port layer (DoQ, mDNS, LLMNR, NetBIOS-NS) or cannot distinguish them from ordinary traffic (DoH on TCP/443)."
+note = "From the section 'The DNS bypass surface'. It also says: 'Tunneled DNS (VPN, SOCKS5 hostname mode, HTTP `CONNECT`) rides inside the outer encrypted flow and never reaches the forwarder.' The vendor's advice is to deny port 53 and 853 to everything except the gateway and restrict egress to an allowlist."
+url = "https://docs.microsandbox.dev/security/network"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Pages read: security/overview, security/isolation, security/filesystem, security/network, security/secrets, security/hardening, networking/host-sockets, sandboxes/secrets (searched), enterprise/managed-configuration (searched), README.md, SECURITY.md. The docs say the policy is enforced by host-side code and that the control channel is driven by the host ('It cannot reach back through the channel to run commands on your host or open host-side connections.'). No sentence says in so many words that a workload cannot change or switch off its own sandbox settings."
+url = "https://docs.microsandbox.dev/security/isolation"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "microsandbox protects the host from the guest, not a guest from a hostile host."
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "A bug that lets a guest break out of the VM into its host process, a VMM or hypervisor escape, is the one class this boundary cannot defend against from the inside."
+url = "https://docs.microsandbox.dev/security/isolation"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "out of scope"
+quote = "If an attacker already controls your host, or the process that launches sandboxes, they are on the trusted side."
+note = "From the list 'Out of scope, by design', which also names: the hypervisor and CPU, what an allowed destination does with your data, image provenance, and self-inflicted denial of service."
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "out of scope"
+quote = "The model controls *where* data can go, not what the far side does with it."
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "out of scope"
+quote = "Pulled content is verified against its declared digest, but signatures and attestations are not checked."
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "out of scope"
+quote = "Best-practice or hardening suggestions that aren't exploitable"
+note = "List item with no full stop, under 'Out of scope' in SECURITY.md. The other items: issues requiring physical access to the host, self-DoS, theoretical issues without a working PoC, already-known issues in upstream dependencies."
+url = "https://github.com/superradcompany/microsandbox/blob/main/SECURITY.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "defaults"
+quote = "One default surprises people: workloads run as **root inside the guest**."
+note = "The note continues: 'That is in-guest root, contained by the VM boundary. It is not a privilege on your host, and you can drop it.'"
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "network (secure settings)"
+quote = "The default is sensible, but high-stakes workloads often want deny-by-default."
+note = "Listed under 'Your responsibility'. The hardening page shows the setting (`--net-default-egress deny` with allow rules) and says: 'When a workload needs only a handful of destinations, switch from allow-public to deny-by-default and allow exactly what's required.'"
+url = "https://docs.microsandbox.dev/security/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "network (secure settings)"
+quote = "A guest that hard-codes an IP it never resolved through the interceptor can't slip past a domain allowlist."
+url = "https://docs.microsandbox.dev/security/network"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "network (secure settings)"
+quote = "Opaque, bypassed TLS cannot be inspected for placeholders."
+url = "https://docs.microsandbox.dev/security/secrets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "This does not protect credentials separately supplied to the guest or returned by an allowed endpoint."
+note = "So a new token that an allowed service returns in exchange for the injected key is visible to the workload."
+url = "https://docs.microsandbox.dev/security/secrets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "An allowed endpoint that echoes a credential in its response can expose it to the guest, so scope substitution to the intended header with `header_fields` instead of substituting in every header."
+url = "https://docs.microsandbox.dev/security/secrets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "secret storage"
+quote = "Raw values supplied through an SDK are also persisted in the host-side sandbox configuration; stopping the sandbox does not remove that copy."
+note = "The same page says of the local catalog permissions: 'They do not encrypt stored values, erase historical bytes, repair copies exported outside catalog storage, or revoke data another process already opened before the repair.'"
+url = "https://docs.microsandbox.dev/security/secrets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "If those checks fail and there is no explicit placeholder permission, detecting a placeholder blocks the request and logs a warning by default."
+note = "The next sentence: 'You can choose silent blocking, sandbox termination, or scoped passthrough of the unchanged placeholder.'"
+url = "https://docs.microsandbox.dev/security/secrets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "filesystem"
+quote = "On older kernels and on macOS, the broker falls back to `O_NOFOLLOW`, which still blocks symlink traversal but is a weaker guard against crafted `..` sequences."
+note = "About folders shared from the user's machine. The vendor adds: 'Prefer a recent Linux kernel for untrusted workloads that get *writable* bind mounts.'"
+url = "https://docs.microsandbox.dev/security/filesystem"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Rule of thumb: a shared volume is a deliberate hole in sandbox-to-sandbox isolation."
+url = "https://docs.microsandbox.dev/security/filesystem"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "host services"
+quote = "Host sockets let a process inside a sandbox talk to a service on the host."
+note = "Opt-in, set with `--vsock` or the SDK. The page says host sockets are local-only and are rejected by the cloud and multi-tenant deployments."
+url = "https://docs.microsandbox.dev/networking/host-sockets"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "marketing claim"
+quote = "**Secrets That Can't Leak**: Unexploitable secret keys that never enter the VM."
+note = "From the README feature list. The security pages are more careful; see the 'key exchange' entries above."
+url = "https://github.com/superradcompany/microsandbox/blob/main/README.md"
+read_on = "2026-11-21"
+hand_checked = false

@@ -13,6 +13,7 @@ id = "codex-cli"
 name = "Codex CLI"
 vendor = "OpenAI"
 family = "local"
+level = "tested"
 sandbox_on_by_default = true
 
 [[promise]]

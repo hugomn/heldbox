@@ -1,0 +1,187 @@
+# Promise registry: Agent Safehouse.
+#
+# Quotes were copied from the raw Markdown in github.com/eugene1g/agent-safehouse
+# (README.md and docs/docs/*.md on the main branch, the source of
+# https://agent-safehouse.dev/docs/), downloaded on 2026-11-21. Nothing was run
+# or tested. hand_checked stays false until a person has re-read each quote.
+#
+# The project does not publish a separate "secure" configuration, so every
+# entry is for "defaults": `safehouse <agent>` with no `--enable` options.
+
+[product]
+id = "agent-safehouse"
+name = "Agent Safehouse"
+vendor = "eugene1g (GitHub account)"
+family = "local"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
+  "Latest release: v0.13.1, published 2026-11-12 (GitHub API, repos/eugene1g/agent-safehouse/releases/latest, read 2026-11-21).",
+  "macOS only. Safehouse is a wrapper around `sandbox-exec`: every command started through `safehouse` is sandboxed, so sandbox_on_by_default is true. Network access is open by default.",
+  "Recommended secure settings: none published as a named configuration. The docs give 'Operational Defaults for Common Scenarios' and four questions to ask 'Before You Enable Anything', and say appended profiles (`--append-profile`) are the place for extra deny rules.",
+  "Security policy: the repository has no SECURITY.md (GitHub API returned 404 on 2026-11-21) and the docs read say nothing about how to report a vulnerability.",
+  "Vendor name is the GitHub account owner; the docs do not name a company.",
+]
+
+[[promise]]
+question = "A1"
+status = "promised"
+configs = ["defaults"]
+quote = "Selected **invocation directory** read/write by default."
+note = "List item under 'Allowed by Default'. The overview page gives the general rule: 'The default posture is strict: start from deny-all, then allow specific system/runtime/toolchain paths plus explicitly granted project paths.' The same page says temporary directories are also allowed, and agent profiles add their own config folders."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/default-assumptions.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "promised"
+configs = ["defaults"]
+quote = "In practice, `stat \"$HOME\"` can succeed while `ls \"$HOME\"` and `cat ~/secret.txt` still fail unless a more specific rule grants that path."
+note = "Reads are not limited to the project: system and toolchain paths, globally installed programs, package manager config files (such as `pip.conf`), `~/.ssh/config` and `~/.ssh/known_hosts` are readable by default. The default-assumptions page lists what is not granted, including 'arbitrary file reads under `$HOME`'."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/README.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "promised"
+configs = ["defaults"]
+quote = "**SSH agent sockets** (`SSH_AUTH_SOCK`, including launchd listeners and `~/.ssh/agent/*`) unless `ssh` is enabled."
+note = "List item under 'Not Granted (or Explicitly Denied) by Default'. Docker is listed under opt-in: '`docker`: Docker socket and related access.' The default core integrations include `container-runtime-default-deny` and `ssh-agent-default-deny`. The overview says 'runtime IPC services required by common CLI workflows' are allowed, without listing them."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/default-assumptions.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "silent"
+configs = ["defaults"]
+note = "Pages read: README.md, docs/docs/overview.md, default-assumptions.md, options.md, usage.md, getting-started.md, policy-architecture.md, isolation-models.md, customization.md. Safehouse has no feature that lets a command use a key without seeing it. Keys are either left out of the environment (the default) or passed in as plain values with `--env-pass` or `--env`."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/options.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "silent"
+configs = ["defaults"]
+note = "Same pages as B1. Nothing ties a key to a destination. The overview lists as not fully protected: 'Abuse through already-allowed IPC/credential channels.'"
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/overview.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "**Network access** (open by default)."
+note = "List item under 'Allowed by Default'. There is no list of allowed sites. The customization page only says to adjust network behaviour in `profiles/20-network.sb`."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/default-assumptions.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Network access by default for registries, APIs, remotes, and MCP servers."
+note = "List item under 'What Safehouse Allows'. The network is open as a whole, so there is no limit for name lookups or other ports to respect. The docs do not mention name lookups."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/overview.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "promised"
+configs = ["defaults"]
+quote = "Currently this is used to protect the workdir config file (`<workdir>/.safehouse`) from being modified from inside the sandbox."
+note = "Covers only the project's `.safehouse` file, and `--allow-workdir-config-writes` turns it off. The docs do not say whether `~/.config/safehouse/trusted-workdirs` or a user's appended profile files are write-protected. The `.safehouse` file is ignored unless the user trusts it."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/policy-architecture.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "It is a hardening layer, not a perfect security boundary against a determined attacker."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/README.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "The goal is practical damage reduction and stronger defaults, not perfect isolation against a determined attacker."
+note = "The sentence before it reads: 'Agent productivity is prioritized over paranoid lockdown.'"
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/overview.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Safehouse is a host-level macOS policy wrapper, not a VM boundary."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/overview.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "out of scope"
+quote = "Data exfiltration over network from files the sandbox is allowed to read."
+note = "First item of the list that starts 'Safehouse does **not** fully protect against:'. The other items are: 'Sandbox escapes (it is not a VM/hypervisor boundary).', 'Abuse through already-allowed IPC/credential channels.' and 'Leakage of data from explicitly allowed paths.'"
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/overview.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "out of scope"
+quote = "Sandbox escapes (it is not a VM/hypervisor boundary)."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/overview.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "environment variables"
+quote = "**Sanitized environment variables** (NOT full shell environment by default)."
+note = "The options page says of the opt-out: '`--env` forwards the entire unsanitized host environment, including cloud credentials, API keys, and other secrets. Not recommended.'"
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/default-assumptions.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "host services"
+quote = "Launch Services starts the handler OUTSIDE the sandbox with the current user's full permissions, so anything that can call `open` can obtain an unsandboxed process."
+note = "About the opt-in `launch-services` feature, which is off by default."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/default-assumptions.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "credentials on disk"
+quote = "**Package manager config files** (e.g. `pip.conf`) are readable but not writable so installs from private package indexes work."
+note = "The item continues: 'Put only tokens with read-only scope there.' So tokens in those files can be read by the sandboxed command."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/default-assumptions.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "settings"
+quote = "Broad late grants (for example `--add-dirs` or `--enable=wide-read`) can reopen earlier read denies."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/policy-architecture.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "settings"
+quote = "By default this file is ignored."
+note = "About `<workdir>/.safehouse`, the optional config file inside the project. It is loaded only with `--trust-workdir-config`, the matching environment variable, or an entry in `~/.config/safehouse/trusted-workdirs`."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/options.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "Use `/usr/bin/log` (not shell-shadowed `log`) for denial analysis."
+note = "The docs describe no prompt or retry when a command is denied. The debugging page tells the user to read the macOS system log to see what was denied."
+url = "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/debugging.md"
+read_on = "2026-11-21"
+hand_checked = false

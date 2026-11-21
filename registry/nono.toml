@@ -1,0 +1,283 @@
+# Promise registry: nono.
+#
+# Quotes were copied from the raw Markdown of the nono documentation
+# (https://nono.sh/docs/<page>.md) and from README.md and SECURITY.md in
+# github.com/nolabs-ai/nono, all downloaded on 2026-11-21. Nothing was run or
+# tested. hand_checked stays false until a person has re-read each quote.
+#
+# "defaults" here means a plain `nono run` with the built-in policy and the
+# working directory granted. "secure" means the options the docs themselves
+# recommend: proxy credential injection (`--credential`), domain filtering
+# (`--allow-domain` or a network profile) or `--block-net`.
+
+[product]
+id = "nono"
+name = "nono"
+vendor = "Always Further (nolabs-ai)"
+family = "local"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
+  "Latest release: v0.82.0, published 2026-11-14 (GitHub API, repos/nolabs-ai/nono/releases/latest, read 2026-11-21).",
+  "nono is a wrapper: every command started with `nono run` is sandboxed, so sandbox_on_by_default is true. The network is not restricted unless the user asks for it.",
+  "Recommended secure settings: there is no single named secure configuration. The docs publish a 'Best Practices' list (cli/internals/overview) and a 'Design Guidance' list (cli/internals/security-model), label proxy credential injection as 'Recommended', and offer stricter opt-in switches such as `--block-net`, `--strict-broker-path`, `security.session_socket_auth` and `linux.af_unix_mediation`.",
+  "Security policy (SECURITY.md): report privately through GitHub Security Advisories, not in public issues. It says security guarantees are 'not yet stable' and that production use is 'not recommended' at this stage. It includes a safe harbor paragraph for good-faith research.",
+  "The README says the project is in the lead-up to a 1.0 release and that API changes may still occur.",
+]
+
+[[promise]]
+question = "A1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "When you run a command through nono, it can only access what you explicitly grant. Everything else is blocked at the kernel level."
+note = "The same page says: 'If you grant access to a directory, the agent can read/write anything in that directory.' The base profile grants system paths and, on macOS, some system write paths; the page does not list them."
+url = "https://nono.sh/docs/cli/internals/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "Each file, credential, and process the agent can reach is the result of an explicit grant; anything not granted stays out of reach even though it runs on the same shared kernel."
+note = "The same page states a limit on Linux: file existence, types and permissions can still be listed without a grant (see the 'information leak' entry below). The base profile also grants read access to system paths."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "Plain `--block-net` and Linux network namespaces also do not block pathname Unix sockets."
+note = "Line wrap removed. On Linux, connecting to a host service through a Unix socket path (the Docker socket, for example) is not controlled unless the profile sets `linux.af_unix_mediation = \"pathname\"`, which the page says is 'off by default'. On macOS the docs say Seatbelt enforces socket path rules directly. The docs name `~/.ssh/` and `~/.docker/` as paths blocked by default, but have no sentence about the SSH agent socket."
+url = "https://nono.sh/docs/cli/internals/landlock"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "promised"
+configs = ["secure"]
+quote = "The credential never enters the sandbox, not even as an environment variable."
+note = "Applies only to proxy injection (`--credential`), which the page labels 'Recommended'. The other mode, `--env-credential`, is described on the same page as: 'Simpler, but the secret is visible in the process environment.' Nothing is injected with default settings."
+url = "https://nono.sh/docs/cli/features/credential-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Pages read: cli/features/credential-injection, cli/features/networking, cli/internals/security-model, README.md. Each credential route has one `upstream` field ('Upstream URL to proxy requests to'), and routes can be narrowed to HTTP methods and paths, so the design ties a key to one destination. No sentence states that the key is sent nowhere else. The docs also say that one session token is shared by every route."
+url = "https://nono.sh/docs/cli/features/credential-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "By default the sandboxed process has unrestricted network access."
+note = "With `--allow-domain` or a network profile the docs do promise blocking; see the 'network (secure settings)' entries below."
+url = "https://nono.sh/docs/cli/features/networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "DNS names may still resolve through the macOS system resolver even though the sandbox cannot connect to the resolved address."
+note = "macOS, with network filtering on. For Linux the docs disagree with each other: cli/internals/landlock says 'Note: DNS resolution (UDP) is not blocked by Landlock, only TCP connections.' while cli/features/networking says a seccomp filter closes 'the UDP gap in Landlock's TCP-only network controls'. With default settings the network is open, so there is no limit for other channels to respect."
+url = "https://nono.sh/docs/cli/features/networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "promised"
+configs = ["defaults", "secure"]
+quote = "Landlock and Seatbelt restrictions applied to an individual child are not removable by that child."
+note = "The page adds that a trusted supervisor outside the sandbox can still grant more through approvals and command policies. The README says 'Your policies stay outside the agent's control' (with a typographic apostrophe). No sentence says that the profile files under `~/.config/nono/` are write-protected from the sandbox; only nono's state folders are named as protected (see 'approvals' below)."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "The result is not an escape-proof sandbox."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "It is not a VM, microVM, hypervisor, or separate guest/host isolation boundary, and it does not provide a separate kernel."
+url = "https://github.com/nolabs-ai/nono/blob/main/SECURITY.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Use in production environments is **not recommended** at this stage."
+note = "The same list says: 'Security guarantees are **not yet stable**'."
+url = "https://github.com/nolabs-ai/nono/blob/main/SECURITY.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "Use a container or microVM when the threat model includes adversarial code escaping the same-user, shared-kernel boundary."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = "This is a compatibility shim, not a security boundary."
+note = "About `phantom_format`, the option that shapes the placeholder token given to the sandbox. The sentence continues: 'The phantom wraps the same session token used by `NONO_PROXY_TOKEN` and every other route, so an agent that can read it can strip the prefix.'"
+url = "https://nono.sh/docs/cli/features/credential-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "out of scope"
+quote = "Behavior outside nono’s documented enforcement scope or threat model is not, by itself, an escape unless it violates another documented security guarantee."
+note = "SECURITY.md also says: 'Access explicitly granted by policy is not an escape.'"
+url = "https://github.com/nolabs-ai/nono/blob/main/SECURITY.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "out of scope"
+quote = "nono does not attempt to prevent covert channels."
+note = "The section 'What nono Does NOT Protect Against' also lists kernel exploits, resource exhaustion, data within allowed paths and a race between path checking and sandbox start."
+url = "https://nono.sh/docs/cli/internals/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "out of scope"
+quote = "nono cannot prevent a sandboxed process from misusing legitimately obtained credentials"
+note = "List item with no full stop. Listed under 'Limitations' for environment variable injection."
+url = "https://nono.sh/docs/cli/features/credential-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "information leak"
+quote = "For adversarial code, this could enable reconnaissance."
+note = "'This' is explained by the sentence before it, which contains long dashes and is therefore not quoted: on Linux the `stat` and `access` calls are not trapped, so a sandboxed process can list file existence, types and permissions without a grant. The page also says: 'For cooperative agents (the target use case), this is acceptable.'"
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "host services"
+quote = "Access to a container runtime socket grants the authority of the daemon behind it."
+note = "Line wrap removed. The page shows how to deny the Docker socket on macOS and Linux; it is something the user adds to a profile."
+url = "https://nono.sh/docs/cli/features/profiles-groups"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "host services"
+quote = "nono blocks access to sensitive paths by default, even if a parent directory is explicitly allowed:"
+note = "The table that follows lists `~/.ssh/`, `~/.aws/`, `~/.gnupg/`, `~/.kube/`, `~/.docker/`, `~/.npmrc`, `~/.netrc`, `~/.git-credentials`, shell history and shell config files."
+url = "https://nono.sh/docs/cli/internals/overview"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "network (secure settings)"
+quote = "The kernel enforcement ensures the child cannot bypass the proxy by connecting directly to upstream hosts, even if it knows the IP address."
+note = "Applies when `--network-profile` or `--allow-domain` is used. The failure table on the same page says a host that is not on the list gets a 403 from the proxy."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "network (secure settings)"
+quote = "Private network addresses (RFC1918) are allowed to support enterprise environments."
+note = "From the DNS rebinding section. Link-local addresses and cloud metadata host names are always blocked; private addresses are not."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "network (secure settings)"
+quote = "**What doesn't work:** Per-port filtering (`--open-port`, `--listen-port`) and proxy-based domain filtering (`--allow-domain`, `--network-profile`, `--credential`)."
+note = "About WSL2. The page adds that domain filtering is blocked by default there and can be switched on in a degraded mode with `wsl2_proxy_policy`."
+url = "https://nono.sh/docs/cli/features/networking"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "The invariant is: **if anything goes wrong, the child does not get access**."
+note = "Followed by: 'The system fails closed at every decision point.' The overview page adds: 'If sandbox initialization fails, nono exits with an error rather than running the command unrestricted.'"
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "failure behaviour"
+quote = "When isolation is requested and the host refuses it, nono exits; it never downgrades."
+note = "About the opt-in Linux namespace isolation."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "Runtime delegation is a feature, not an escape."
+note = "The paragraph continues: 'It must still be treated as a security decision because an approval or command policy can give the requesting workload access it did not previously have.' The same page says macOS supervised mode 'does not provide capability expansion'."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "approvals"
+quote = "The supervisor always blocks access to nono's own protected state roots, such as `~/.nono` and `$XDG_STATE_HOME/nono`, before consulting the approval backend."
+url = "https://nono.sh/docs/cli/features/supervisor"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "The sandboxed child cannot write its own audit log, but the audit log still depends on supervisor correctness."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "Without a future signature or external anchor, a host attacker who can rewrite both the session files and the ledger can forge a self-consistent history."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "If the supervisor or proxy terminates before finalization, recent events may be lost and surviving event files can remain unreferenced."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "The proxy exchanges the client secret for an access token and injects it upstream."
+note = "From the description of the `auth` field (OAuth2 client credentials). The pages read do not say whether the sandbox can ever see that access token."
+url = "https://nono.sh/docs/cli/features/credential-injection"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "host-side helpers"
+quote = "Nono has no way to intervene there; it isn't in that lookup at all."
+note = "About a folder that is both writable by the sandbox and on the user's PATH: a program planted there can later be run by the user's own shell outside nono. nono warns once at startup and continues, unless `--strict-broker-path` is set."
+url = "https://nono.sh/docs/cli/internals/security-model"
+read_on = "2026-11-21"
+hand_checked = false

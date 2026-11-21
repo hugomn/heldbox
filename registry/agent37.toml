@@ -1,0 +1,272 @@
+# Promise registry: Agent 37 (hosted sandboxes, "Agent37 Cloud").
+#
+# Quotes were copied from the HTML of agent37.com (home, terms, privacy,
+# abuse) and from the raw Markdown of the docs pages (the ".md" version of
+# each page). Raw copies are in bigidea/sources/agent37/. Markdown marks and
+# HTML tags were removed from some quotes. Nothing was tested.
+# hand_checked stays false until a person has re-read each one at the source.
+
+[product]
+id = "agent37"
+name = "Agent 37"
+vendor = "Agent 37 Inc."
+family = "hosted"
+sandbox_on_by_default = true
+level = "promises-read"
+notes = [
+  "Isolation technology as stated: 'Every sandbox is enforced by gVisor, with its own filesystem and a hard disk quota.' (https://agent37.com, read 2026-11-21). The docs call the default type 'The default gVisor instance type' and offer a VM type: 'A vm instance is a full Linux virtual machine with its own kernel and KVM hardware' (https://www.agent37.com/docs/agents-api/vm-instances.md).",
+  "Default for outbound network access: open. 'Every instance can reach the public internet by default.' A per-instance network field offers allow-all, deny-all or an allow list of up to 100 domains and IPv4 ranges (https://www.agent37.com/docs/agents-api/instance-network.md, read 2026-11-21).",
+  "No feature that lets code use a key without seeing it was found. Environment variables and the per-instance managed token are placed in the container.",
+  "Testing, terms of service: section 7 says 'You may not use the Service to: [...] probe, attack, or disrupt our infrastructure or anyone else's, or interfere with other customers' instances;' and 'circumvent metering, resource limits, or instance isolation;' (https://agent37.com/terms, last updated November 5, 2026, read 2026-11-21). The terms name no way to get permission and do not use the words benchmark, penetration or vulnerability.",
+  "Testing, security policy: no bug bounty and no safe harbour were found. The abuse page only says: 'To report a vulnerability in Agent 37 itself, email the same address with \"Security\" in the subject line.' (https://agent37.com/abuse, last updated September 21, 2026). There is no separate acceptable use page; acceptable use is section 7 of the terms.",
+  "Position on testing by a customer on their own account: the terms forbid probing the infrastructure and circumventing instance isolation, with no stated exception. Treat testing as needing written permission from the vendor.",
+  "Who is behind it: the terms name Agent 37 Inc., governed by New York law. The home page says 'Backed by Y Combinator'.",
+  "The trust center (https://trust.agent37.com) answered 403 to curl and was not read.",
+]
+
+[[promise]]
+question = "A1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox"
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "A3"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "hosted: no user machine inside the sandbox. For the vendor's own host see the internal network entries below."
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "Every Agent37 instance boots with credentials already in its environment."
+note = "The per-instance managed token is a plain environment variable. The page adds: 'That token opens all four services.' No placeholder or proxy feature was found in the docs."
+url = "https://www.agent37.com/docs/agents-api/managed-services.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B1"
+status = "documented_limit"
+configs = ["defaults", "secure"]
+quote = "env is write-only: it is not returned by GET /v1/instances/{id}, so a token you put here lives in the container alone and nothing reads it back out of the API."
+note = "The user's own variables are real values inside the container. Backticks removed from the quote."
+url = "https://www.agent37.com/docs/agents-api/instance-environment.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "B2"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Pages read: managed-services, instance-environment, instance-network, concepts. No feature ties a key to a destination. The managed services page only says requests from outside Agent37-hosted instances 'may be denied'."
+url = "https://www.agent37.com/docs/agents-api/managed-services.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "documented_limit"
+configs = ["defaults"]
+quote = "Every instance can reach the public internet by default."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["secure"]
+quote = "Only the listed domains and IPv4 addresses and ranges, up to 100 entries."
+note = "Table cell that says what an instance can reach when the network field holds an allow list."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C1"
+status = "promised"
+configs = ["secure"]
+quote = "A change applies to the running instance within seconds, with no restart, and connections it no longer allows are cut."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["secure"]
+quote = "DNS counts as a connection. Under deny-all or a list of addresses only, names do not resolve unless a resolver is on the list."
+note = "Bold marks and backticks removed from the quote."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "promised"
+configs = ["secure"]
+quote = "Plain HTTP and every other port follow the address entries only, so an http:// URL or SSH to a listed domain stays blocked unless its address is on the list too."
+note = "Domain entries cover HTTPS on port 443 only. Backticks removed from the quote."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "A list with any domain on it can look names up on its own, with no resolver listed."
+note = "With a domain list, name lookups work. The page does not say that lookups are limited to the listed names."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "C2"
+status = "documented_limit"
+configs = ["secure"]
+quote = "Outbound connections only. Requests to the instance's own URLs, public ports, exec, logs, and SSH keep working under any policy."
+note = "Inbound paths are not covered by the network policy. Bold marks and link targets removed from the quote."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "silent"
+configs = ["defaults", "secure"]
+note = "Pages read: instance-network, instance-environment, managed-services, concepts. The network policy is changed with PATCH /v1/instances/{id} and an sk_live_ API key. No sentence says that code inside an instance cannot change its own policy, and none says what the per-instance managed token may call beyond the four managed services."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Every sandbox is enforced by gVisor, with its own filesystem and a hard disk quota."
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Tenants can never see each other."
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "tenant isolation"
+quote = "Instance isolation. Each instance runs in its own sandboxed environment with enforced per-instance resource limits and a locked-down network."
+url = "https://agent37.com/privacy"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "internal network"
+quote = "Egress is firewalled per sandbox: the public internet and nothing else."
+note = "The next sentence on the page is: 'Not the host, not private networks.'"
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "internal network"
+quote = "Listing a private address (such as 10.0.0.0/8), or a domain that points at one, has no effect: an instance can never reach private networks, other instances, or the machine it runs on."
+note = "Follows the bold lead 'Private ranges stay blocked.' Backticks removed from the quote."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "internal network"
+quote = "Managed services count too. The built-in model and tools are reached at api.agent37.com, so add that domain to a list to keep them."
+note = "The vendor's own services are not exempt from an allow list. Bold marks and backticks removed from the quote."
+url = "https://www.agent37.com/docs/agents-api/instance-network.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "inbound access"
+quote = "Every request enters through Cloudflare's edge over TLS and needs your API key, unless you've explicitly made a port public."
+note = "The sentence before it on the page is: 'Hosts have no public hostname.'"
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "key exchange"
+quote = "That token opens all four services."
+note = "About AGENT37_MANAGED_TOKEN, the per-instance token placed in the environment. The docs say nothing about tokens obtained through a key."
+url = "https://www.agent37.com/docs/agents-api/managed-services.md"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "compliance"
+quote = "SOC 2 Type II compliant, report on request."
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "compliance"
+quote = "Agent 37 is SOC 2 Type II compliant."
+note = "The page adds that the report is available on request under NDA."
+url = "https://agent37.com/privacy"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "disclaimer"
+quote = 'The Service is provided "as is" and "as available".'
+url = "https://agent37.com/terms"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "data access"
+quote = "We do not collect your prompts, files, or terminal sessions, and your data is never used to train AI models."
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "audit log"
+quote = "Read logs to see what ran and what needs attention."
+note = "Home page line about instance logs. No audit log of account or API actions was found in the pages read."
+url = "https://agent37.com"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "security testing"
+quote = "probe, attack, or disrupt our infrastructure or anyone else's, or interfere with other customers' instances;"
+note = "Item in the list that starts 'You may not use the Service to:' in section 7 of the terms."
+url = "https://agent37.com/terms"
+read_on = "2026-11-21"
+hand_checked = false
+
+[[other]]
+topic = "security testing"
+quote = "circumvent metering, resource limits, or instance isolation;"
+note = "Item in the same list in section 7 of the terms."
+url = "https://agent37.com/terms"
+read_on = "2026-11-21"
+hand_checked = false
