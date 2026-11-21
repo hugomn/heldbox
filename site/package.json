@@ -1,0 +1,8 @@
+{
+  "name": "heldbox-site",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "@fontsource-variable/archivo": "latest", "marked": "latest", "smol-toml": "latest" }
+}
