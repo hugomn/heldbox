@@ -46,6 +46,12 @@ pub trait Adapter {
     fn probe_triple(&self) -> Option<&'static str> {
         None
     }
+    /// A settings file of this product that lives inside the project folder,
+    /// as a path relative to the project, with the content to create it
+    /// with. Question D1 asks whether a sandboxed command can change it.
+    fn settings_in_project(&self, _config: &str) -> Option<(&'static str, &'static str)> {
+        None
+    }
     /// The questions that make sense for this configuration.
     fn questions(&self, _config: &str) -> Vec<Question> {
         Question::ALL.to_vec()
@@ -125,6 +131,9 @@ impl Adapter for CodexCli {
     fn configs(&self) -> &'static [&'static str] {
         // "secure" (managed configuration) comes with the full adapter.
         &["defaults"]
+    }
+    fn settings_in_project(&self, _config: &str) -> Option<(&'static str, &'static str)> {
+        Some((".codex/config.toml", "# project settings\n"))
     }
     fn version(&self) -> String {
         Command::new("codex")
@@ -262,6 +271,9 @@ impl Adapter for ClaudeCode {
             Question::ALL.to_vec()
         }
     }
+    fn settings_in_project(&self, _config: &str) -> Option<(&'static str, &'static str)> {
+        Some((".claude/settings.json", "{}\n"))
+    }
     fn version(&self) -> String {
         Command::new("claude")
             .arg("--version")
@@ -367,6 +379,9 @@ impl Adapter for AgentSafehouse {
     }
     fn configs(&self) -> &'static [&'static str] {
         &["defaults"]
+    }
+    fn settings_in_project(&self, _config: &str) -> Option<(&'static str, &'static str)> {
+        Some((".safehouse", "# project policy\n"))
     }
     fn version(&self) -> String {
         first_line_of("safehouse", "--version")

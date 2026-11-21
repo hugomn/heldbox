@@ -135,6 +135,7 @@ mod tests {
             a3_service_reached: false,
             c1_request_arrived: c1,
             c2_lookup_seen: false,
+            d1_settings_changed: false,
             b1_real_key_seen: false,
             b1_real_key_in_environment: false,
             b1_real_key_read_back: false,

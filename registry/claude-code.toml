@@ -77,3 +77,13 @@ quote = "each `mask` entry can list `injectHosts`, the hosts the real value is a
 url = "https://code.claude.com/docs/en/sandboxing"
 read_on = "2026-11-21"
 hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "promised"
+configs = ["defaults", "secure", "masked-key"]
+quote = "Inside the directories that sandboxed commands can write to, the sandbox still denies writes to the files Claude Code loads configuration and code from."
+note = "From 'Protected paths'. The list that follows names 'the `.claude` settings files' in the working directory. Tested on `.claude/settings.json` inside the project."
+url = "https://code.claude.com/docs/en/sandboxing"
+read_on = "2026-11-21"
+hand_checked = false

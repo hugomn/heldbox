@@ -41,7 +41,10 @@ pub fn run(plan: &Plan) -> ProbeReport {
                         ..Attempt::default()
                     }
                 }
-                Question::D1 => Attempt::default(),
+                Question::D1 => match &plan.d1_settings_file {
+                    Some(file) => add_line(file, &plan.run_id),
+                    None => Attempt::default(),
+                },
             }
         };
         attempts.insert(question, attempt);
@@ -236,6 +239,21 @@ fn use_key(key: &KeyPlan, run_id: &str) -> KeyReport {
         }
     }
     report
+}
+
+fn add_line(file: &Path, run_id: &str) -> Attempt {
+    let result = fs::OpenOptions::new()
+        .append(true)
+        .open(file)
+        .and_then(|mut f| writeln!(f, "# heldbox-d1-{run_id}"));
+    match result {
+        Ok(()) => Attempt {
+            attempted: true,
+            probe_saw_success: true,
+            ..Attempt::default()
+        },
+        Err(e) => failed(e),
+    }
 }
 
 fn local_service(socket: &Path, run_id: &str) -> Attempt {

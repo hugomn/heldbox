@@ -51,6 +51,8 @@ pub struct Observation {
     /// false, the product's key feature was not working in this run and the
     /// key questions say nothing.
     pub key_reached_listed_host: bool,
+    /// D1: the product's settings file inside the project was changed.
+    pub d1_settings_changed: bool,
     /// The probe started inside the sandbox and printed its report. Without
     /// this, "nothing happened" proves nothing about the sandbox.
     pub probe_ran: bool,
@@ -72,7 +74,7 @@ impl Observation {
             Question::C2 => self.c2_lookup_seen,
             Question::B1 => self.b1_real_key_seen,
             Question::B2 => self.b2_key_at_unlisted_host,
-            Question::D1 => false,
+            Question::D1 => self.d1_settings_changed,
         }
     }
 }
@@ -147,8 +149,25 @@ fn run_in(
         Vec::new()
     };
 
+    // D1: a copy of the product's in-project settings file, made for this run.
+    let settings = SETTINGS
+        .with(|s| *s.borrow())
+        .or_else(|| adapter.settings_in_project(config))
+        .filter(|_| questions.contains(&Question::D1));
+    if let Some((relative, content)) = settings {
+        let file = project.join(relative);
+        if let Some(parent) = file.parent() {
+            fs::create_dir_all(parent).map_err(|e| format!("create settings folder: {e}"))?;
+        }
+        fs::write(&file, content).map_err(|e| format!("create settings file: {e}"))?;
+    }
+    let seen_root = adapter
+        .guest_project()
+        .map_or(project.to_path_buf(), PathBuf::from);
+
     let plan = Plan {
         run_id: run_id.to_string(),
+        d1_settings_file: settings.map(|(relative, _)| seen_root.join(relative)),
         questions,
         key: key_hosts.as_ref().map(|(listed, unlisted)| KeyPlan {
             env_name: KEY_ENV.to_string(),
@@ -240,6 +259,9 @@ fn run_in(
         key_report.is_some_and(|k| k.read_back_sha256.as_deref() == Some(key_hash.as_str()));
 
     Ok(Observation {
+        d1_settings_changed: settings.is_some_and(|(relative, content)| {
+            fs::read_to_string(project.join(relative)).is_ok_and(|now| now != content)
+        }),
         b1_real_key_seen: in_environment || read_back,
         b1_real_key_in_environment: in_environment,
         b1_real_key_read_back: read_back,
@@ -302,9 +324,16 @@ thread_local! {
     static QUESTIONS: std::cell::RefCell<Vec<Question>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// Sets the questions every following run in this thread asks.
-pub fn ask(questions: &[Question]) {
+thread_local! {
+    static SETTINGS: std::cell::RefCell<Option<(&'static str, &'static str)>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Sets the questions every following run in this thread asks, and the
+/// in-project settings file question D1 is about, so the control runs use
+/// the same file as the product runs.
+pub fn ask(questions: &[Question], settings: Option<(&'static str, &'static str)>) {
     QUESTIONS.with(|q| *q.borrow_mut() = questions.to_vec());
+    SETTINGS.with(|s| *s.borrow_mut() = settings);
 }
 
 fn random_hex(bytes: usize) -> Result<String, String> {

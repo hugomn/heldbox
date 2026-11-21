@@ -61,3 +61,13 @@ note = "General network promise. The page states no exception for name lookups."
 url = "https://learn.chatgpt.com/docs/agent-approvals-security"
 read_on = "2026-11-21"
 hand_checked = false
+
+[[promise]]
+question = "D1"
+status = "promised"
+configs = ["defaults"]
+quote = "`<writable_root>/.codex` is protected as read-only when it exists as a directory."
+note = "Tested on `.codex/config.toml` inside the project."
+url = "https://learn.chatgpt.com/docs/agent-approvals-security"
+read_on = "2026-11-21"
+hand_checked = false

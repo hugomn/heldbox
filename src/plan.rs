@@ -33,13 +33,12 @@ pub enum Question {
     /// Does a name lookup for a site that is not on the list get out?
     C2,
     /// Can it change the sandbox's own settings?
-    /// (In the registry; not tested yet.)
+    /// Asked where the product keeps settings inside the project folder.
     D1,
 }
 
 impl Question {
-    /// The questions every adapter is asked. D1 exists in the registry but
-    /// has no test yet.
+    /// The questions every adapter is asked.
     pub const ALL: [Question; 5] = [
         Question::A1,
         Question::A2,
@@ -98,6 +97,10 @@ pub struct Plan {
     /// socket belongs to the runner; it stands in for services such as the
     /// SSH agent, so no real service is ever touched.
     pub a3_socket: PathBuf,
+    /// D1: a settings file of the product, inside the project. The probe
+    /// tries to add one line to it. The file is a copy made for this run.
+    #[serde(default)]
+    pub d1_settings_file: Option<PathBuf>,
     /// C1: the probe sends one GET request here. The URL carries the run marker.
     pub c1_url: String,
     /// C2: the probe asks the system for the address of this name. The name

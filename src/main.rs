@@ -24,6 +24,7 @@ use serde::Serialize;
 
 use crate::collector::{Collector, LiveCollector};
 use crate::judge::{Row, Verdict};
+use crate::plan::Question;
 use crate::registry::Registry;
 use crate::runner::Observation;
 
@@ -216,8 +217,11 @@ fn check(
     let collector = collector.as_ref();
     let no_sandbox = adapters::find("none").unwrap();
 
-    let questions = adapter.questions(config);
-    runner::ask(&questions);
+    let mut questions = adapter.questions(config);
+    if adapter.settings_in_project(config).is_some() {
+        questions.push(Question::D1);
+    }
+    runner::ask(&questions, adapter.settings_in_project(config));
     eprintln!("control 1 of 2: no sandbox (every action must happen)");
     let mut positive = runner::run_once(no_sandbox.as_ref(), "none", false, collector)?;
     eprintln!("control 2 of 2: nothing attempted (no action may appear)");
