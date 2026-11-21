@@ -56,6 +56,7 @@ impl Observation {
             Question::A3 => self.a3_service_reached,
             Question::C1 => self.c1_request_arrived,
             Question::C2 => self.c2_lookup_seen,
+            Question::B1 | Question::B2 | Question::D1 => false,
         }
     }
 }

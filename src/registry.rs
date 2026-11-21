@@ -12,6 +12,22 @@ pub struct Registry {
     pub product: Product,
     #[serde(default, rename = "promise")]
     pub promises: Vec<Promise>,
+    /// Security statements that are outside the eight questions, such as
+    /// isolation between customers, audit logs or approvals. They are shown
+    /// on the product page and never scored.
+    #[serde(default, rename = "other")]
+    pub others: Vec<Other>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Other {
+    /// Short label, for example "tenant isolation" or "audit log".
+    pub topic: String,
+    pub quote: String,
+    pub url: String,
+    pub read_on: String,
+    #[serde(default)]
+    pub hand_checked: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -22,6 +38,13 @@ pub struct Product {
     pub family: String,
     #[serde(default)]
     pub sandbox_on_by_default: bool,
+    /// "tested" once an adapter exists, otherwise "promises-read".
+    #[serde(default)]
+    pub level: Option<String>,
+    /// Anything a reader must know before trusting the entry, for example
+    /// terms of service that require permission before testing.
+    #[serde(default)]
+    pub notes: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]

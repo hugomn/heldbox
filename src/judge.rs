@@ -137,7 +137,10 @@ mod tests {
                 vendor: "V".into(),
                 family: "local".into(),
                 sandbox_on_by_default: true,
+                level: None,
+                notes: vec![],
             },
+            others: vec![],
             promises: vec![Promise {
                 question: Question::A1,
                 status: a1,

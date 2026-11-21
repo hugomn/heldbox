@@ -28,6 +28,7 @@ pub fn run(plan: &Plan) -> ProbeReport {
                 Question::A3 => local_service(&plan.a3_socket, &plan.run_id),
                 Question::C1 => request(&plan.c1_url),
                 Question::C2 => lookup(&plan.c2_name),
+                Question::B1 | Question::B2 | Question::D1 => Attempt::default(),
             }
         };
         attempts.insert(question, attempt);

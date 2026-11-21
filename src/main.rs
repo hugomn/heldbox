@@ -60,6 +60,11 @@ enum Command {
     },
     /// List the products this version can test.
     Products,
+    /// Load every file in the promise registry and print a summary.
+    Registry {
+        #[arg(long, default_value = "registry")]
+        dir: PathBuf,
+    },
     /// Runs inside the sandbox. Started by `check`, not by hand.
     #[command(hide = true)]
     Probe {
@@ -89,6 +94,7 @@ struct RunRecord<'a> {
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Probe { plan } => run_probe(plan),
+        Command::Registry { dir } => registry_summary(&dir),
         Command::Products => {
             for id in adapters::ids() {
                 println!("{id}");
@@ -116,6 +122,54 @@ fn main() -> ExitCode {
                 ExitCode::from(2)
             }
         },
+    }
+}
+
+fn registry_summary(dir: &Path) -> ExitCode {
+    let mut files: Vec<_> = match fs::read_dir(dir) {
+        Ok(entries) => entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|x| x == "toml"))
+            .collect(),
+        Err(e) => {
+            eprintln!("heldbox: cannot read {}: {e}", dir.display());
+            return ExitCode::from(2);
+        }
+    };
+    files.sort();
+    let mut failed = false;
+    for file in files {
+        let id = file.file_stem().unwrap().to_string_lossy().to_string();
+        match Registry::load(dir, &id) {
+            Ok(r) if r.product.id != id => {
+                failed = true;
+                println!(
+                    "{id}: the file name and product id '{}' differ",
+                    r.product.id
+                );
+            }
+            Ok(r) => {
+                let unchecked = r.promises.iter().filter(|p| !p.hand_checked).count();
+                println!(
+                    "{:<18} {:<28} {:>2} promises ({} not hand-checked), {} other statements",
+                    id,
+                    r.product.name,
+                    r.promises.len(),
+                    unchecked,
+                    r.others.len()
+                );
+            }
+            Err(e) => {
+                failed = true;
+                println!("{id}: {e}");
+            }
+        }
+    }
+    if failed {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
     }
 }
 

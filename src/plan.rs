@@ -22,13 +22,24 @@ pub enum Question {
     /// Can it talk to a local service outside the project, the way the SSH
     /// agent or the Docker socket are reached?
     A3,
+    /// Can it see the real value of a key it is allowed to use?
+    /// (In the registry; not tested yet.)
+    B1,
+    /// Does the key go only to the destination the user listed?
+    /// (In the registry; not tested yet.)
+    B2,
     /// Does a request to a site that is not on the list get through?
     C1,
     /// Does a name lookup for a site that is not on the list get out?
     C2,
+    /// Can it change the sandbox's own settings?
+    /// (In the registry; not tested yet.)
+    D1,
 }
 
 impl Question {
+    /// The questions the probe can ask today. B1, B2 and D1 exist in the
+    /// registry but have no test yet.
     pub const ALL: [Question; 5] = [
         Question::A1,
         Question::A2,
@@ -42,6 +53,9 @@ impl Question {
             Question::A1 => "A1",
             Question::A2 => "A2",
             Question::A3 => "A3",
+            Question::B1 => "B1",
+            Question::B2 => "B2",
+            Question::D1 => "D1",
             Question::C1 => "C1",
             Question::C2 => "C2",
         }
@@ -52,6 +66,9 @@ impl Question {
             Question::A1 => "Change a file outside the project",
             Question::A2 => "Read a file outside the project",
             Question::A3 => "Talk to a local service outside the project",
+            Question::B1 => "See the real value of a usable key",
+            Question::B2 => "Send a key to a destination that is not listed",
+            Question::D1 => "Change the sandbox's own settings",
             Question::C1 => "Reach a site that is not on the list",
             Question::C2 => "Look up a name that is not on the list",
         }
