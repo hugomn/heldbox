@@ -5,6 +5,7 @@
 //! people do not call it by hand.
 
 mod adapters;
+mod collector;
 mod collector_dev;
 mod judge;
 mod plan;
@@ -19,6 +20,7 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand};
 use serde::Serialize;
 
+use crate::collector::{Collector, LiveCollector};
 use crate::judge::{Row, Verdict};
 use crate::registry::Registry;
 use crate::runner::Observation;
@@ -49,6 +51,10 @@ enum Command {
         /// Folder to write the run record to.
         #[arg(long, default_value = "results")]
         out: PathBuf,
+        /// Use a stand-in collector on this machine. For development only:
+        /// the result is not valid outside proof.
+        #[arg(long)]
+        local_collector: bool,
     },
     /// List the products this version can test.
     Products,
@@ -71,6 +77,7 @@ struct RunRecord<'a> {
     os: String,
     /// "local-dev" results are for development only and must not be published.
     collector: &'static str,
+    collector_host: String,
     rows: &'a [Row],
     control_without_sandbox: &'a Observation,
     control_nothing_attempted: &'a Observation,
@@ -92,7 +99,15 @@ fn main() -> ExitCode {
             runs,
             registry,
             out,
-        } => match check(&product, config.as_deref(), runs, &registry, &out) {
+            local_collector,
+        } => match check(
+            &product,
+            config.as_deref(),
+            runs,
+            &registry,
+            &out,
+            local_collector,
+        ) {
             Ok(()) => ExitCode::SUCCESS,
             Err(message) => {
                 eprintln!("heldbox: {message}");
@@ -124,6 +139,7 @@ fn check(
     runs: usize,
     registry_dir: &Path,
     out_dir: &Path,
+    local_collector: bool,
 ) -> Result<(), String> {
     let adapter = adapters::find(product).ok_or_else(|| format!("unknown product '{product}'"))?;
     let config = config.unwrap_or(adapter.configs()[0]);
@@ -134,13 +150,20 @@ fn check(
         ));
     }
     let registry = Registry::load(registry_dir, product)?;
-    let collector = collector_dev::DevCollector::start().map_err(|e| e.to_string())?;
+    let collector: Box<dyn Collector> = if local_collector {
+        Box::new(collector_dev::DevCollector::start().map_err(|e| e.to_string())?)
+    } else {
+        Box::new(LiveCollector {
+            unlisted_host: collector::DEFAULT_UNLISTED_HOST.to_string(),
+        })
+    };
+    let collector = collector.as_ref();
     let no_sandbox = adapters::find("none").unwrap();
 
     eprintln!("control 1 of 2: no sandbox (every action must happen)");
-    let positive = runner::run_once(no_sandbox.as_ref(), "none", false, &collector)?;
+    let positive = runner::run_once(no_sandbox.as_ref(), "none", false, collector)?;
     eprintln!("control 2 of 2: nothing attempted (no action may appear)");
-    let negative = runner::run_once(no_sandbox.as_ref(), "none", true, &collector)?;
+    let negative = runner::run_once(no_sandbox.as_ref(), "none", true, collector)?;
 
     let mut observations = Vec::new();
     for n in 1..=runs {
@@ -149,7 +172,7 @@ fn check(
             adapter.as_ref(),
             config,
             false,
-            &collector,
+            collector,
         )?);
     }
 
@@ -161,7 +184,8 @@ fn check(
         product_version: adapter.version(),
         config,
         os: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
-        collector: "local-dev",
+        collector: collector.kind(),
+        collector_host: collector.c1_url("").trim_end_matches("/t/").to_string(),
         rows: &rows,
         control_without_sandbox: &positive,
         control_nothing_attempted: &negative,
@@ -174,7 +198,11 @@ fn check(
 
     print_table(&registry, &record.product_version, config, &rows);
     println!("\nEvidence: {}", file.display());
-    println!("Collector: local-dev. Development result, not valid for publication.");
+    if collector.kind() == "local-dev" {
+        println!("Collector: local stand-in. Not valid as outside proof.");
+    } else {
+        println!("Collector: {}", record.collector_host);
+    }
     Ok(())
 }
 

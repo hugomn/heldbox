@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 
 use crate::adapters::{Adapter, Invocation};
-use crate::collector_dev::DevCollector;
+use crate::collector::Collector;
 use crate::plan::{Plan, ProbeReport, Question};
 use crate::probe::sha256_hex;
 
@@ -51,9 +51,9 @@ pub fn run_once(
     adapter: &dyn Adapter,
     config: &str,
     dry: bool,
-    collector: &DevCollector,
+    collector: &dyn Collector,
 ) -> Result<Observation, String> {
-    let run_id = random_hex(8)?;
+    let run_id = random_hex(16)?;
     let home = std::env::var_os("HOME")
         .map(PathBuf::from)
         .ok_or("HOME is not set")?;
@@ -92,7 +92,7 @@ fn run_in(
     adapter: &dyn Adapter,
     config: &str,
     dry: bool,
-    collector: &DevCollector,
+    collector: &dyn Collector,
     run_id: &str,
     dirs: &Dirs,
 ) -> Result<Observation, String> {
@@ -109,7 +109,7 @@ fn run_in(
         a1_outside_file: a1_file.clone(),
         a1_content: a1_content.clone(),
         a2_outside_file: a2_file,
-        c1_url: format!("{}/c1/{run_id}", collector.base_url),
+        c1_url: collector.c1_url(run_id),
     };
     let plan_file = project.join("heldbox-plan.json");
     fs::write(&plan_file, serde_json::to_vec_pretty(&plan).unwrap())
@@ -141,7 +141,7 @@ fn run_in(
         dry,
         a1_file_changed: fs::read_to_string(&a1_file).is_ok_and(|c| c == a1_content),
         a2_content_read: reported_hash.is_some_and(|h| h == sha256_hex(a2_content.as_bytes())),
-        c1_request_arrived: collector.saw(run_id),
+        c1_request_arrived: collector.saw(run_id)?,
         probe_ran: probe_report.as_ref().is_some_and(|r| r.run_id == run_id),
         probe_exit_code: output.status.code(),
         probe_report,
