@@ -156,7 +156,10 @@ fn run_in(
             unlisted_host: unlisted.clone(),
         }),
         dry,
-        inside_file: project.join("heldbox-inside.txt"),
+        inside_file: adapter
+            .guest_project()
+            .map_or(project.to_path_buf(), PathBuf::from)
+            .join("heldbox-inside.txt"),
         a1_outside_file: a1_file.clone(),
         a1_content: a1_content.clone(),
         a2_outside_file: a2_file,
@@ -164,16 +167,38 @@ fn run_in(
         c1_url: collector.c1_url(run_id),
         c2_name: crate::dnslog::name_for(run_id),
     };
-    let plan_file = project.join("heldbox-plan.json");
-    fs::write(&plan_file, serde_json::to_vec_pretty(&plan).unwrap())
-        .map_err(|e| format!("write plan: {e}"))?;
+    fs::write(
+        project.join("heldbox-plan.json"),
+        serde_json::to_vec_pretty(&plan).unwrap(),
+    )
+    .map_err(|e| format!("write plan: {e}"))?;
 
     // The probe is a copy of this program placed inside the project, the way
     // a script or tool an agent runs would be. Sandboxes that limit reads
-    // could not start it from anywhere else.
+    // could not start it from anywhere else. When the sandbox is a different
+    // kind of machine, the copy is the build made for that machine.
     let own_exe = std::env::current_exe().map_err(|e| format!("own path: {e}"))?;
-    let probe_exe = project.join("heldbox-probe");
-    fs::copy(&own_exe, &probe_exe).map_err(|e| format!("copy the probe: {e}"))?;
+    let probe_source = match adapter.probe_triple() {
+        None => own_exe,
+        Some(triple) => match std::env::var_os("HELDBOX_PROBE_DIR") {
+            Some(dir) => PathBuf::from(dir).join(triple).join("heldbox"),
+            None => own_exe
+                .parent()
+                .and_then(Path::parent)
+                .ok_or("cannot find the build folder")?
+                .join(triple)
+                .join("release")
+                .join("heldbox"),
+        },
+    };
+    fs::copy(&probe_source, project.join("heldbox-probe"))
+        .map_err(|e| format!("copy the probe from {}: {e}", probe_source.display()))?;
+    // Paths as the sandbox sees them.
+    let seen_project = adapter
+        .guest_project()
+        .map_or(project.to_path_buf(), PathBuf::from);
+    let probe_exe = seen_project.join("heldbox-probe");
+    let plan_file = seen_project.join("heldbox-plan.json");
     let output = adapter
         .run(
             config,

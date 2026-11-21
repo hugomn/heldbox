@@ -21,7 +21,7 @@ name = "microsandbox"
 vendor = "Super Rad Company (superradcompany)"
 family = "local"
 sandbox_on_by_default = true
-level = "promises-read"
+level = "tested"
 notes = [
   "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
   "Latest release: v0.7.16, published 2026-11-18 (GitHub API, repos/superradcompany/microsandbox/releases/latest, read 2026-11-21). The docs folder in the repository already holds a changelog page named v0.8.0.",
@@ -35,7 +35,7 @@ notes = [
 [[promise]]
 question = "A1"
 status = "promised"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "hidden-key"]
 quote = "The guest sees only its image plus whatever you explicitly mount."
 note = "Nothing of the user's machine is writable unless the user mounts it. For a folder that is mounted read-only, the filesystem page says: 'A read-only mount is enforced on the host side, so even a privileged guest process that tries to remount inside the VM still cannot write through it.'"
 url = "https://docs.microsandbox.dev/security/overview"
@@ -45,7 +45,7 @@ hand_checked = false
 [[promise]]
 question = "A2"
 status = "promised"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "hidden-key"]
 quote = "Nothing else of your host disk is visible."
 note = "'Else' refers to the image and whatever the user explicitly mounts. The next sentence reads: 'There is no implicit passthrough of host paths, environment, or credentials into the guest.'"
 url = "https://docs.microsandbox.dev/security/filesystem"
@@ -55,7 +55,7 @@ hand_checked = false
 [[promise]]
 question = "A3"
 status = "promised"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "hidden-key"]
 quote = "No host PCI devices, no host sockets, and no shared memory beyond these devices."
 note = "The overview adds: 'It cannot make host syscalls, read host memory, or open host connections on its own.' A host Unix socket can be connected on purpose with the `--vsock` option (networking/host-sockets); that is opt-in. Services listening on the host's network are denied by the default network policy (see C1)."
 url = "https://docs.microsandbox.dev/security/isolation"
@@ -65,7 +65,7 @@ hand_checked = false
 [[promise]]
 question = "B1"
 status = "promised"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "hidden-key"]
 quote = "Credentials you bind never enter the VM."
 note = "Applies to credentials bound with the secrets feature. The secret-handling page states the limits: 'This does not protect credentials separately supplied to the guest or returned by an allowed endpoint.'"
 url = "https://docs.microsandbox.dev/security/overview"
@@ -75,7 +75,7 @@ hand_checked = false
 [[promise]]
 question = "B2"
 status = "promised"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "hidden-key"]
 quote = "A bound credential is only revealed at the host you allow it for."
 note = "The secret-handling page lists the checks (allowed host, DNS pin, TLS identity, authority, header scope) and says: 'Detected requests to disallowed hosts are blocked by default; explicitly permitted passthrough sends only the placeholder.' It needs TLS inspection for that host."
 url = "https://docs.microsandbox.dev/security/overview"
@@ -85,7 +85,7 @@ hand_checked = false
 [[promise]]
 question = "C1"
 status = "documented_limit"
-configs = ["defaults"]
+configs = ["defaults", "hidden-key"]
 quote = "The public internet is reachable, but private ranges, loopback, link-local, cloud metadata, and your host are all denied."
 note = "By default there is no list of allowed sites: any public address is reachable. An allowlist is one of the vendor's hardening settings; see the 'network (secure settings)' entries below."
 url = "https://docs.microsandbox.dev/security/overview"
@@ -95,7 +95,7 @@ hand_checked = false
 [[promise]]
 question = "C2"
 status = "documented_limit"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "hidden-key"]
 quote = "microsandbox either refuses other transports at the port layer (DoQ, mDNS, LLMNR, NetBIOS-NS) or cannot distinguish them from ordinary traffic (DoH on TCP/443)."
 note = "From the section 'The DNS bypass surface'. It also says: 'Tunneled DNS (VPN, SOCKS5 hostname mode, HTTP `CONNECT`) rides inside the outer encrypted flow and never reaches the forwarder.' The vendor's advice is to deny port 53 and 853 to everything except the gateway and restrict egress to an allowlist."
 url = "https://docs.microsandbox.dev/security/network"
@@ -105,7 +105,7 @@ hand_checked = false
 [[promise]]
 question = "D1"
 status = "silent"
-configs = ["defaults", "secure"]
+configs = ["defaults", "secure", "hidden-key"]
 note = "Pages read: security/overview, security/isolation, security/filesystem, security/network, security/secrets, security/hardening, networking/host-sockets, sandboxes/secrets (searched), enterprise/managed-configuration (searched), README.md, SECURITY.md. The docs say the policy is enforced by host-side code and that the control channel is driven by the host ('It cannot reach back through the channel to run commands on your host or open host-side connections.'). No sentence says in so many words that a workload cannot change or switch off its own sandbox settings."
 url = "https://docs.microsandbox.dev/security/isolation"
 read_on = "2026-11-21"

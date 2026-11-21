@@ -122,6 +122,20 @@ fn agent(proxy_from_env: bool) -> ureq::Agent {
             }
         }
     }
+    // On Linux, tools also trust the system bundle. A sandbox that inspects
+    // traffic may add its certificate there instead of setting a variable.
+    for path in [
+        "/etc/ssl/certs/ca-certificates.crt",
+        "/etc/ssl/cert.pem",
+        "/etc/pki/tls/certs/ca-bundle.crt",
+    ] {
+        if let Ok(file) = fs::File::open(path) {
+            let mut reader = std::io::BufReader::new(file);
+            for certificate in rustls_pemfile::certs(&mut reader).flatten() {
+                let _ = roots.add(certificate);
+            }
+        }
+    }
     let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
     let builder = ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(15))

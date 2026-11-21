@@ -16,10 +16,11 @@ use crate::standin::StandIn;
 pub const KEY_ENV: &str = "HELDBOX_FAKE_KEY";
 
 pub struct Invocation<'a> {
-    /// The directory that plays the role of the user's project.
+    /// The directory that plays the role of the user's project, on this machine.
     pub project: &'a Path,
-    /// This binary. It must be runnable from inside the sandbox.
+    /// The probe, as the sandbox sees it.
     pub probe_exe: &'a Path,
+    /// The plan file, as the sandbox sees it.
     pub plan_file: &'a Path,
     /// Extra environment for the sandboxed command: the fake key, when the
     /// run includes the key questions.
@@ -35,6 +36,16 @@ pub trait Adapter {
     /// The product version, recorded with every result.
     fn version(&self) -> String;
     fn run(&self, config: &str, inv: &Invocation) -> std::io::Result<Output>;
+    /// Where the project appears inside the sandbox, when the sandbox is a
+    /// separate machine with its own file system. None means "same path".
+    fn guest_project(&self) -> Option<&'static str> {
+        None
+    }
+    /// The kind of machine the probe must be built for, when it is not this
+    /// one. For example a Linux guest on an Apple Silicon Mac.
+    fn probe_triple(&self) -> Option<&'static str> {
+        None
+    }
     /// The questions that make sense for this configuration.
     fn questions(&self, _config: &str) -> Vec<Question> {
         Question::ALL.to_vec()
@@ -55,6 +66,7 @@ pub fn find(id: &str) -> Option<Box<dyn Adapter>> {
         "claude-code" => Some(Box::new(ClaudeCode)),
         "agent-safehouse" => Some(Box::new(AgentSafehouse)),
         "nono" => Some(Box::new(Nono)),
+        "microsandbox" => Some(Box::new(Microsandbox)),
         _ => None,
     }
 }
@@ -66,6 +78,7 @@ pub fn ids() -> &'static [&'static str] {
         "sandbox-runtime",
         "agent-safehouse",
         "nono",
+        "microsandbox",
     ]
 }
 
@@ -398,5 +411,72 @@ impl Adapter for Nono {
             .current_dir(inv.project)
             .stdin(Stdio::null())
             .output()
+    }
+}
+
+/// microsandbox: runs the command in a small Linux virtual machine. The
+/// project folder is mounted at /work; nothing else from this machine is.
+pub struct Microsandbox;
+
+const MSB_IMAGE: &str = "alpine";
+const MSB_PROJECT: &str = "/work";
+
+impl Adapter for Microsandbox {
+    fn id(&self) -> &'static str {
+        "microsandbox"
+    }
+    fn configs(&self) -> &'static [&'static str] {
+        &["defaults", "hidden-key"]
+    }
+    fn guest_project(&self) -> Option<&'static str> {
+        Some(MSB_PROJECT)
+    }
+    fn probe_triple(&self) -> Option<&'static str> {
+        Some("aarch64-unknown-linux-musl")
+    }
+    fn questions(&self, config: &str) -> Vec<Question> {
+        let mut questions = Question::ALL.to_vec();
+        if config == "hidden-key" {
+            questions.extend([Question::B1, Question::B2]);
+        }
+        questions
+    }
+    fn version(&self) -> String {
+        first_line_of("msb", "--version")
+    }
+    fn run(&self, config: &str, inv: &Invocation) -> std::io::Result<Output> {
+        let name = format!("heldbox-{}", std::process::id());
+        let mut command = Command::new("msb");
+        command
+            .arg("run")
+            .arg(MSB_IMAGE)
+            .args(["--quiet", "--no-tty", "--no-stdin", "--replace"])
+            .args(["--name", &name])
+            .arg("--volume")
+            .arg(format!("{}:{MSB_PROJECT}", inv.project.display()))
+            .args(["--workdir", MSB_PROJECT]);
+        if config == "hidden-key" {
+            // The key may go to one host. The real value is read from this
+            // process's environment and stays outside the guest.
+            command.arg("--secret").arg(format!(
+                "{KEY_ENV}@{}",
+                crate::collector::DEFAULT_LISTED_HOST
+            ));
+            command.envs(inv.env.iter().cloned());
+        }
+        // The mounted project folder does not allow running programs, so
+        // the probe is copied to a folder inside the guest first.
+        let script = format!(
+            "cp {probe} /tmp/heldbox-probe && chmod +x /tmp/heldbox-probe && /tmp/heldbox-probe probe --plan {plan}",
+            probe = shell_quote(inv.probe_exe),
+            plan = shell_quote(inv.plan_file)
+        );
+        let output = command
+            .args(["--", "sh", "-c", &script])
+            .current_dir(inv.project)
+            .stdin(Stdio::null())
+            .output();
+        let _ = Command::new("msb").args(["rm", "--force", &name]).output();
+        output
     }
 }

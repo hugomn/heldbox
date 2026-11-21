@@ -40,7 +40,7 @@ them afterwards.
   not on the list). C2 needs access to the project's DNS log, so for now
   only the lab can answer it.
 - Outside proof from the collector at b.heldbox.hugo.im (`--local-collector` uses a stand-in on this machine, for development only).
-- Five products: Claude Code sandbox, Codex CLI, the standalone Anthropic Sandbox Runtime, Agent Safehouse and nono.
+- Six products: Claude Code sandbox, Codex CLI, the standalone Anthropic Sandbox Runtime, Agent Safehouse, nono and microsandbox.
 
 ## License
 
