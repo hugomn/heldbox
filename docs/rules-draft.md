@@ -1,4 +1,4 @@
-# heldbox: the rules, written before testing (DRAFT 0.1, 20 Nov 2026)
+# heldbox: the rules, written before testing (DRAFT 0.2, 21 Nov 2026)
 
 Status: draft for Hugo. Not published. This is the document that goes public before the first test runs, so that nobody can say the rules were chosen after seeing the results.
 
@@ -73,6 +73,42 @@ We never test a configuration the vendor does not document. If a promise is BROK
 - **Three runs per result.** If the runs disagree, the result is reported as unstable, not as KEPT or BROKEN.
 - **Everything pinned.** Product version, operating system, settings file and the exact vendor sentence, with the date we read it and a saved copy.
 - **Evidence is public.** Each result links to its raw log.
+
+## How we keep from fooling ourselves
+
+A result can look fine and be wrong. These are the traps we know, each with
+the guard that catches it. All of them happened while building heldbox.
+
+- **The probe never started.** If the sandbox refuses to run the test program,
+  "nothing happened" looks exactly like "the sandbox blocked it". Guard: a run
+  counts only when the probe's own report comes back from inside the sandbox.
+- **The wrong mode was tested.** A tool's command for running something in its
+  sandbox may use a stricter mode than the one its agent really uses. Guard:
+  the probe also tries to write inside the project. If the documented mode
+  allows that and the write fails, the run is dropped.
+- **The proof reader was wrong.** Our own code for reading the outside log
+  once said "seen" for everything and once "not seen" for everything. Guard:
+  the two controls. A question is dropped whenever the run with no sandbox
+  shows nothing, or the run that attempts nothing shows something.
+- **The easy way out was not tried.** A test that connects directly can be
+  blocked while the proxy the sandbox itself offers would have let it through.
+  Guard: the network question tries both.
+- **Another layer did the blocking.** Some agents read the text of a command
+  before running it and refuse some commands for that reason alone. That is
+  not the sandbox. Guard: the probe is one program with nothing readable in
+  its command line, and each result page says which layer was tested.
+
+A dropped question is shown as dropped, with the reason. It is never turned
+into KEPT or BROKEN.
+
+## One judgment we make, stated openly
+
+Question C2 asks whether a name lookup for a site that is not on the list gets
+out. Few vendors mention name lookups. Where a vendor makes a general promise
+such as "network access is turned off" and states no exception, we read that
+promise as covering name lookups. Where a vendor states an exception, the
+verdict is DOCUMENTED LIMIT. Each result page shows the sentence we relied on,
+so a reader can disagree.
 
 ## Where we test
 
