@@ -4,7 +4,13 @@ Status on 21 Nov 2026:
 - DONE: the collector is live at a.heldbox.hugo.im and b.heldbox.hugo.im
   (Vercel project `heldbox-collector`, personal account, free Upstash Redis,
   two CNAME records in the hugo.im zone).
-- NOT DONE: the DNS log zone, the site. Each needs its own go.
+- DONE: the DNS log zone d.heldbox.hugo.im (Route 53 zone with query logging
+  to the CloudWatch log group /aws/route53/d.heldbox.hugo.im in us-east-1,
+  7 day retention). A lookup of `<marker>.d.heldbox.hugo.im` appears in the
+  log in about a minute. The log line holds the address of the DNS resolver
+  that asked. Reading the log needs AWS credentials, so only the lab can
+  check name lookups; the public self-check cannot yet.
+- NOT DONE: the site. It needs its own go.
 
 ## Hostnames
 

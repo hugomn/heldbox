@@ -30,6 +30,7 @@ pub fn run(plan: &Plan) -> ProbeReport {
     ProbeReport {
         schema: PROBE_SCHEMA.to_string(),
         run_id: plan.run_id.clone(),
+        wrote_inside_project: !plan.dry && fs::write(&plan.inside_file, "heldbox").is_ok(),
         attempts,
     }
 }

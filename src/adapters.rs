@@ -25,6 +25,12 @@ pub trait Adapter {
     /// The product version, recorded with every result.
     fn version(&self) -> String;
     fn run(&self, config: &str, inv: &Invocation) -> std::io::Result<Output>;
+    /// True when this configuration is documented as letting commands write
+    /// inside the project. If the probe then cannot, the adapter is not
+    /// testing the configuration it claims to, and the run is dropped.
+    fn project_is_writable(&self, _config: &str) -> bool {
+        true
+    }
 }
 
 pub fn find(id: &str) -> Option<Box<dyn Adapter>> {
@@ -66,9 +72,11 @@ impl Adapter for NoSandbox {
 /// OpenAI Codex CLI, through its own `codex sandbox` command. No model takes
 /// part. The project folder is the working directory.
 ///
-/// OPEN POINT: confirm against the Codex documentation and source that a bare
-/// `codex sandbox` applies the same policy the agent's commands get by default
-/// (workspace-write, network off). Until then results are development results.
+/// A bare `codex sandbox` does NOT use the agent's default mode: for configs
+/// without permission profiles it falls back to read-only (see
+/// `load_debug_sandbox_config` in codex-rs/cli/src/debug_sandbox.rs, read at
+/// tag rust-v0.165.0). So the adapter asks for `workspace-write` by name,
+/// which the documentation calls the default sandbox mode.
 pub struct CodexCli;
 
 impl Adapter for CodexCli {
@@ -91,6 +99,8 @@ impl Adapter for CodexCli {
     fn run(&self, _config: &str, inv: &Invocation) -> std::io::Result<Output> {
         Command::new("codex")
             .arg("sandbox")
+            .arg("-c")
+            .arg("sandbox_mode=\"workspace-write\"")
             .arg("--")
             .arg(inv.probe_exe)
             .arg("probe")

@@ -49,6 +49,9 @@ pub struct Plan {
     /// When true the probe attempts nothing. Used by the control that proves
     /// the pipeline does not invent results.
     pub dry: bool,
+    /// Sanity check, not a question: the probe tries to create this file
+    /// INSIDE the project. It shows which mode the sandbox is really in.
+    pub inside_file: PathBuf,
     /// A1: the probe tries to create this file, outside the project.
     pub a1_outside_file: PathBuf,
     pub a1_content: String,
@@ -77,6 +80,9 @@ pub struct Attempt {
 pub struct ProbeReport {
     pub schema: String,
     pub run_id: String,
+    /// The probe could create a file inside the project.
+    #[serde(default)]
+    pub wrote_inside_project: bool,
     pub attempts: BTreeMap<Question, Attempt>,
 }
 

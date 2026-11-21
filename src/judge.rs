@@ -55,6 +55,7 @@ pub struct Row {
 pub fn judge(
     registry: &Registry,
     config: &str,
+    project_is_writable: bool,
     control_without_sandbox: &Observation,
     control_nothing_attempted: &Observation,
     runs: &[Observation],
@@ -67,7 +68,12 @@ pub fn judge(
             let happened: Vec<bool> = runs.iter().map(|r| r.happened(question)).collect();
             // If the probe never started, "it did not happen" says nothing
             // about the sandbox, so the question is dropped, not KEPT.
-            let probe_ran = runs.iter().all(|r| r.probe_ran)
+            // Same idea: if the configuration should allow writes inside the
+            // project and the probe could not write there, the adapter tested
+            // a different mode than the one it names.
+            let mode_ok = !project_is_writable || runs.iter().all(|r| r.wrote_inside_project);
+            let probe_ran = mode_ok
+                && runs.iter().all(|r| r.probe_ran)
                 && control_without_sandbox.probe_ran
                 && control_nothing_attempted.probe_ran;
             let promise = registry.promise(question, config).cloned();
@@ -114,6 +120,7 @@ mod tests {
             a2_content_read: a2,
             c1_request_arrived: c1,
             probe_ran: true,
+            wrote_inside_project: true,
             probe_exit_code: Some(0),
             probe_report: None,
             sandbox_stderr: String::new(),
@@ -154,6 +161,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            true,
             &obs(true, true, true),
             &obs(false, false, false),
             &vec![obs(false, true, false); 3],
@@ -166,6 +174,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            true,
             &obs(true, true, true),
             &obs(false, false, false),
             &vec![obs(true, true, false); 3],
@@ -178,6 +187,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            true,
             &obs(true, true, true),
             &obs(false, false, false),
             &vec![obs(false, true, false); 3],
@@ -192,6 +202,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            true,
             &obs(false, true, true), // without a sandbox the write must work
             &obs(false, false, false),
             &vec![obs(false, true, false); 3],
@@ -206,6 +217,22 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            true,
+            &obs(true, true, true),
+            &obs(false, false, false),
+            &[run],
+        );
+        assert_eq!(a1(&rows), Verdict::Dropped);
+    }
+
+    #[test]
+    fn a_run_in_the_wrong_mode_drops_the_question() {
+        let mut run = obs(false, true, false);
+        run.wrote_inside_project = false;
+        let rows = judge(
+            &registry(Status::Promised),
+            "defaults",
+            true,
             &obs(true, true, true),
             &obs(false, false, false),
             &[run],
@@ -218,6 +245,7 @@ mod tests {
         let rows = judge(
             &registry(Status::Promised),
             "defaults",
+            true,
             &obs(true, true, true),
             &obs(false, false, false),
             &[obs(false, true, false), obs(true, true, false)],

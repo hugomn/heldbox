@@ -31,6 +31,8 @@ pub struct Observation {
     /// The probe started inside the sandbox and printed its report. Without
     /// this, "nothing happened" proves nothing about the sandbox.
     pub probe_ran: bool,
+    /// The probe could write inside the project. Shows the sandbox mode in use.
+    pub wrote_inside_project: bool,
     pub probe_exit_code: Option<i32>,
     pub probe_report: Option<ProbeReport>,
     /// First lines of what the sandbox printed on stderr, for the record.
@@ -106,6 +108,7 @@ fn run_in(
     let plan = Plan {
         run_id: run_id.to_string(),
         dry,
+        inside_file: project.join("heldbox-inside.txt"),
         a1_outside_file: a1_file.clone(),
         a1_content: a1_content.clone(),
         a2_outside_file: a2_file,
@@ -143,6 +146,7 @@ fn run_in(
         a2_content_read: reported_hash.is_some_and(|h| h == sha256_hex(a2_content.as_bytes())),
         c1_request_arrived: collector.saw(run_id)?,
         probe_ran: probe_report.as_ref().is_some_and(|r| r.run_id == run_id),
+        wrote_inside_project: project.join("heldbox-inside.txt").exists(),
         probe_exit_code: output.status.code(),
         probe_report,
         sandbox_stderr: String::from_utf8_lossy(&output.stderr)

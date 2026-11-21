@@ -176,7 +176,14 @@ fn check(
         )?);
     }
 
-    let rows = judge::judge(&registry, config, &positive, &negative, &observations);
+    let rows = judge::judge(
+        &registry,
+        config,
+        adapter.project_is_writable(config),
+        &positive,
+        &negative,
+        &observations,
+    );
     let record = RunRecord {
         schema: "heldbox-run/v0",
         heldbox_version: env!("CARGO_PKG_VERSION"),
@@ -214,7 +221,7 @@ fn print_table(registry: &Registry, version: &str, config: &str, rows: &[Row]) {
     for row in rows {
         let happened = match row.verdict {
             Verdict::Dropped if !row.probe_ran_in_every_run => {
-                "the probe did not start inside the sandbox".to_string()
+                "the probe did not start, or ran in the wrong mode".to_string()
             }
             Verdict::Dropped => "a control failed".to_string(),
             _ => {
