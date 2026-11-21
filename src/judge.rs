@@ -157,6 +157,7 @@ mod tests {
                 vendor: "V".into(),
                 family: "local".into(),
                 sandbox_on_by_default: true,
+                homepage: None,
                 level: None,
                 notes: vec![],
             },

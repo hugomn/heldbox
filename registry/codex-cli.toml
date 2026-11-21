@@ -10,6 +10,7 @@
 
 [product]
 id = "codex-cli"
+homepage = "https://learn.chatgpt.com/docs/sandboxing"
 name = "Codex CLI"
 vendor = "OpenAI"
 family = "local"

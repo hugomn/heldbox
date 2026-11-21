@@ -7,6 +7,7 @@
 
 [product]
 id = "vercel-sandbox"
+homepage = "https://vercel.com/docs/vercel-sandbox"
 name = "Vercel Sandbox"
 vendor = "Vercel"
 family = "hosted"

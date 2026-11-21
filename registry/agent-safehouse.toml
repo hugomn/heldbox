@@ -10,6 +10,7 @@
 
 [product]
 id = "agent-safehouse"
+homepage = "https://agent-safehouse.dev"
 name = "Agent Safehouse"
 vendor = "eugene1g (GitHub account)"
 family = "local"

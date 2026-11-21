@@ -8,6 +8,7 @@
 
 [product]
 id = "copilot-cli"
+homepage = "https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes"
 name = "GitHub Copilot CLI local sandbox"
 vendor = "GitHub"
 family = "local"

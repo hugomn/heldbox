@@ -36,6 +36,9 @@ pub struct Product {
     pub name: String,
     pub vendor: String,
     pub family: String,
+    /// The vendor's own page for the product.
+    #[serde(default)]
+    pub homepage: Option<String>,
     #[serde(default)]
     pub sandbox_on_by_default: bool,
     /// "tested" once an adapter exists, otherwise "promises-read".

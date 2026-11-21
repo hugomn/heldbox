@@ -7,6 +7,7 @@
 
 [product]
 id = "e2b"
+homepage = "https://e2b.dev"
 name = "E2B"
 vendor = "E2B (FoundryLabs, Inc.)"
 family = "hosted"

@@ -8,6 +8,7 @@
 
 [product]
 id = "sandboxer"
+homepage = "https://sandboxer.com"
 name = "Sandboxer"
 vendor = "North Bay Opco I, Inc."
 family = "hosted"

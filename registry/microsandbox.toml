@@ -17,6 +17,7 @@
 
 [product]
 id = "microsandbox"
+homepage = "https://github.com/superradcompany/microsandbox"
 name = "microsandbox"
 vendor = "Super Rad Company (superradcompany)"
 family = "local"

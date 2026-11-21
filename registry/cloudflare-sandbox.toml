@@ -14,6 +14,7 @@
 
 [product]
 id = "cloudflare-sandbox"
+homepage = "https://developers.cloudflare.com/sandbox/"
 name = "Cloudflare Sandbox SDK"
 vendor = "Cloudflare"
 family = "hosted"

@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import { parse } from "smol-toml";
+import * as marks from "simple-icons";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -85,6 +86,25 @@ runs.sort((a, b) => a.record.product.name.localeCompare(b.record.product.name) |
 const testedIds = new Set(runs.map((r) => r.id));
 const day = (d) => d.toISOString().slice(0, 10);
 
+// ---------- company marks
+// One-colour marks from the Simple Icons set, drawn in ink. Where the set has
+// no mark for a company (or the company asks not to be included), the product
+// gets plain initials in the same frame, so no vendor looks more official
+// than another.
+const MARK = {
+  "claude-code": "siClaude", "sandbox-runtime": "siAnthropic", "docker-sandboxes": "siDocker",
+  "vercel-sandbox": "siVercel", "cloudflare-sandbox": "siCloudflare", modal: "siModal",
+  cursor: "siCursor", "copilot-cli": "siGithubcopilot", "gemini-cli": "siGooglegemini",
+  openshell: "siNvidia",
+};
+function mark(product) {
+  const icon = marks[MARK[product.id]];
+  if (icon) return `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${icon.path}"/></svg>`;
+  const initials = product.name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  return `<span class="mark initials" aria-hidden="true">${esc(initials)}</span>`;
+}
+const byId = Object.fromEntries(registry.map((r) => [r.product.id, r.product]));
+
 // ---------- the box mark: one small square whose walls show the verdict
 
 function box(kind) {
@@ -109,10 +129,11 @@ function cells(run, question) {
   const happened = row.happened_per_run.filter(Boolean).length;
   const total = row.happened_per_run.length;
   const went = happened > 0;
-  const word = `<td class="cell v-${cls}">${box(cls)}<span>${label}</span></td>`;
+  const runsText = `went through in ${happened} of ${total} runs`;
+  const word = `<td class="cell v-${cls}" title="${label}: ${runsText}">${box(cls)}<span>${label}</span></td>`;
   const protect = cls === "dropped"
     ? `<td class="cell v-dropped">${box("dropped")}<span>${label}</span></td>`
-    : `<td class="cell p-${went ? "through" : "blocked"}">${box(went ? "through" : "blocked")}<span>${went ? "Went through" : "Blocked"}</span><small>${happened} of ${total} runs</small></td>`;
+    : `<td class="cell p-${went ? "through" : "blocked"}" title="${runsText}">${box(went ? "through" : "blocked")}<span>${went ? "Went through" : "Blocked"}</span></td>`;
   return { word, protect };
 }
 
@@ -120,13 +141,27 @@ function matrix(family) {
   const subset = runs.filter((r) => r.record.product.family === family);
   if (!subset.length) return "";
   const asked = QUESTIONS.filter(([q]) => subset.some((r) => r.record.rows.some((row) => row.question === q)));
-  const head = asked.map(([q, text]) => `<th scope="col" title="${esc(text)}"><b>${q}</b>${SHORT[q]}</th>`).join("");
+  // One header row for the four kinds of promise, one for the questions.
+  const groups = [];
+  for (const [, , group] of asked) {
+    if (groups.length && groups[groups.length - 1][0] === group) groups[groups.length - 1][1]++;
+    else groups.push([group, 1]);
+  }
+  const groupRow = groups.map(([g, n]) => `<th scope="colgroup" colspan="${n}" class="group">${g}</th>`).join("");
+  const lastOfGroup = new Set();
+  asked.forEach(([q, , g], i) => { if (!asked[i + 1] || asked[i + 1][2] !== g) lastOfGroup.add(q); });
+  const edge = (q) => (lastOfGroup.has(q) ? " edge" : "");
+  const head = asked.map(([q, text]) => `<th scope="col" class="q${edge(q)}" title="${esc(text)}"><b>${q}</b>${SHORT[q]}</th>`).join("");
   const body = (view) => subset.map((run, i) => {
     const first = i === 0 || subset[i - 1].id !== run.id;
-    const name = first ? `<a href="products/${run.id}.html">${esc(run.record.product.name)}</a>` : "";
-    return `<tr class="${first ? "first" : ""}"><th scope="row">${name}<span class="config">${esc(CONFIG_NAMES[run.config] ?? run.config)}</span></th>${asked.map(([q]) => cells(run, q)[view]).join("")}</tr>`;
+    const product = byId[run.id] ?? run.record.product;
+    const name = first
+      ? `<span class="who">${mark(product)}<span><a href="products/${run.id}.html">${esc(product.name)}</a><span class="vendor">${esc(product.vendor)}</span></span></span>`
+      : "";
+    const tds = asked.map(([q]) => cells(run, q)[view].replace('class="cell', `class="cell${edge(q)}`)).join("");
+    return `<tr class="${first ? "first" : ""}"><th scope="row">${name}<span class="config">${esc(CONFIG_NAMES[run.config] ?? run.config)}</span></th>${tds}</tr>`;
   }).join("");
-  const table = (view) => `<div class="scroll view view-${view}"><table class="matrix"><thead><tr><th scope="col" class="corner">${family === "local" ? "Runs on your machine" : "Hosted"}</th>${head}</tr></thead><tbody>${body(view)}</tbody></table></div>`;
+  const table = (view) => `<div class="scroll view view-${view}"><table class="matrix"><thead><tr><th scope="col" class="corner" rowspan="2">${family === "local" ? "Runs on your machine" : "Hosted"}</th>${groupRow}</tr><tr>${head}</tr></thead><tbody>${body(view)}</tbody></table></div>`;
   return table("protect") + table("word");
 }
 
@@ -183,7 +218,7 @@ const home = `
 <section>
   <h2>Promises read, not tested yet</h2>
   <p>For these products we have collected what the vendor says. Some need the vendor's written permission before anyone may test them, and we have not asked yet.</p>
-  <ul class="plain">${promisesOnly.map((r) => `<li><a href="products/${r.product.id}.html">${esc(r.product.name)}</a></li>`).join("")}</ul>
+  <ul class="tiles">${promisesOnly.map((r) => `<li><a href="products/${r.product.id}.html">${mark(r.product)}<span><b>${esc(r.product.name)}</b><span class="vendor">${esc(r.product.vendor)}</span></span></a></li>`).join("")}</ul>
 </section>
 
 <section>
@@ -228,8 +263,8 @@ function productPage(entry) {
 
   return page(`${p.name}: what it promises and what we tested`, `
 <section class="hero small">
-  <h1>${esc(p.name)}</h1>
-  <p class="lede">${esc(p.vendor)}. ${p.family === "hosted" ? "A hosted sandbox." : "Runs on your own machine."} ${own.length ? "Tested." : "Promises read, not tested yet."}</p>
+  <h1>${mark(p)}${esc(p.name)}</h1>
+  <p class="lede">${esc(p.vendor)}. ${p.family === "hosted" ? "A hosted sandbox." : "Runs on your own machine."} ${own.length ? "Tested." : "Promises read, not tested yet."}${p.homepage ? ` <a href="${esc(p.homepage)}">The vendor's page for it</a>.` : ""}</p>
 </section>
 ${own.length ? `<section><h2>What we tested</h2>${results}</section>` : ""}
 <section><h2>What the vendor says</h2><p>Every sentence is the vendor's own, copied from its documentation.</p>${promises}</section>
@@ -240,7 +275,7 @@ ${notes ? `<section><h2>Notes</h2><ul class="plain long">${notes}</ul></section>
 
 const productIndex = page("Products", `
 <section class="hero small"><h1>Products</h1><p class="lede">${registry.length} products. ${testedIds.size} tested, ${registry.length - testedIds.size} with promises read.</p></section>
-<section><ul class="plain cols">${registry.map((r) => `<li><a href="${r.product.id}.html">${esc(r.product.name)}</a> <span class="config">${testedIds.has(r.product.id) ? "tested" : "promises read"}</span></li>`).join("")}</ul></section>`, 1);
+<section><ul class="tiles">${registry.map((r) => `<li><a href="${r.product.id}.html">${mark(r.product)}<span><b>${esc(r.product.name)}</b><span class="vendor">${esc(r.product.vendor)}, ${testedIds.has(r.product.id) ? "tested" : "promises read"}</span></span></a></li>`).join("")}</ul></section>`, 1);
 
 const rules = readFileSync(join(root, "docs", "rules-draft.md"), "utf8").replace(/^# .*\n+Status:.*\n/m, "");
 const method = page("Method", `<section class="prose"><h1>The rules, written before testing</h1>${marked.parse(rules)}</section>`);

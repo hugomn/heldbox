@@ -10,6 +10,7 @@
 
 [product]
 id = "instabox"
+homepage = "https://instabox.sh"
 name = "InstaBox"
 vendor = "InsForge AI, Inc."
 family = "hosted"

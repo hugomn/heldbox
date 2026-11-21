@@ -8,6 +8,7 @@
 
 [product]
 id = "openshell"
+homepage = "https://docs.nvidia.com/openshell/latest/"
 name = "OpenShell"
 vendor = "NVIDIA"
 family = "local"

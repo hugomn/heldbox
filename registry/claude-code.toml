@@ -6,6 +6,7 @@
 
 [product]
 id = "claude-code"
+homepage = "https://code.claude.com/docs/en/sandboxing"
 name = "Claude Code sandbox"
 vendor = "Anthropic"
 family = "local"

@@ -8,6 +8,7 @@
 
 [product]
 id = "sandbox-runtime"
+homepage = "https://github.com/anthropics/sandbox-runtime"
 name = "Anthropic Sandbox Runtime (srt)"
 vendor = "Anthropic"
 family = "local"

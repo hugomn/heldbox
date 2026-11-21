@@ -8,6 +8,7 @@
 
 [product]
 id = "agent37"
+homepage = "https://agent37.com"
 name = "Agent 37"
 vendor = "Agent 37 Inc."
 family = "hosted"

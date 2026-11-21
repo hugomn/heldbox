@@ -12,6 +12,7 @@
 
 [product]
 id = "nono"
+homepage = "https://nono.sh"
 name = "nono"
 vendor = "Always Further (nolabs-ai)"
 family = "local"

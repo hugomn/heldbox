@@ -8,6 +8,7 @@
 
 [product]
 id = "modal"
+homepage = "https://modal.com/docs/guide/sandbox"
 name = "Modal Sandboxes"
 vendor = "Modal Labs"
 family = "hosted"

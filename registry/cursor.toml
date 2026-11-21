@@ -7,6 +7,7 @@
 
 [product]
 id = "cursor"
+homepage = "https://cursor.com/docs/agent/security"
 name = "Cursor agent sandbox"
 vendor = "Anysphere (Cursor)"
 family = "local"

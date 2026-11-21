@@ -3,6 +3,13 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "scripts": { "build": "node build.mjs" },
-  "dependencies": { "@fontsource-variable/archivo": "latest", "marked": "latest", "smol-toml": "latest" }
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "latest",
+    "marked": "latest",
+    "simple-icons": "^16.38.0",
+    "smol-toml": "latest"
+  }
 }
