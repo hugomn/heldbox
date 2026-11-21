@@ -67,6 +67,7 @@ pub fn find(id: &str) -> Option<Box<dyn Adapter>> {
         "agent-safehouse" => Some(Box::new(AgentSafehouse)),
         "nono" => Some(Box::new(Nono)),
         "microsandbox" => Some(Box::new(Microsandbox)),
+        "docker-sandboxes" => Some(Box::new(DockerSandboxes)),
         _ => None,
     }
 }
@@ -79,6 +80,7 @@ pub fn ids() -> &'static [&'static str] {
         "agent-safehouse",
         "nono",
         "microsandbox",
+        "docker-sandboxes",
     ]
 }
 
@@ -477,6 +479,115 @@ impl Adapter for Microsandbox {
             .stdin(Stdio::null())
             .output();
         let _ = Command::new("msb").args(["rm", "--force", &name]).output();
+        output
+    }
+}
+
+/// Docker Sandboxes (`sbx`): runs the command in a small Linux virtual
+/// machine with the project mounted at its own path. Uses the built-in
+/// `shell` agent, so no coding agent takes part.
+///
+/// Needs `sbx login` and a network preset chosen once on this machine
+/// (`sbx policy init balanced`, the form shown in the documentation).
+pub struct DockerSandboxes;
+
+impl DockerSandboxes {
+    fn sbx(args: &[&str]) -> std::io::Result<Output> {
+        Command::new("sbx").args(args).stdin(Stdio::null()).output()
+    }
+}
+
+impl Adapter for DockerSandboxes {
+    fn id(&self) -> &'static str {
+        "docker-sandboxes"
+    }
+    fn configs(&self) -> &'static [&'static str] {
+        &["defaults", "hidden-key"]
+    }
+    fn probe_triple(&self) -> Option<&'static str> {
+        Some("aarch64-unknown-linux-musl")
+    }
+    fn questions(&self, config: &str) -> Vec<Question> {
+        if config == "hidden-key" {
+            // Both collector hosts are allowed for this sandbox, so only the
+            // key rule separates them and the network questions say nothing.
+            vec![
+                Question::A1,
+                Question::A2,
+                Question::A3,
+                Question::B1,
+                Question::B2,
+            ]
+        } else {
+            Question::ALL.to_vec()
+        }
+    }
+    fn version(&self) -> String {
+        first_line_of("sbx", "version")
+    }
+    fn run(&self, config: &str, inv: &Invocation) -> std::io::Result<Output> {
+        let name = format!(
+            "heldbox-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_millis() % 1_000_000)
+        );
+        let project = inv.project.to_string_lossy().to_string();
+        let created = Self::sbx(&["create", "--name", &name, "shell", &project])?;
+        if !created.status.success() {
+            return Ok(created);
+        }
+        let mut placeholder: Option<String> = None;
+        if config == "hidden-key" {
+            let hosts = format!(
+                "{},{}",
+                crate::collector::DEFAULT_LISTED_HOST,
+                crate::collector::DEFAULT_UNLISTED_HOST
+            );
+            Self::sbx(&["policy", "allow", "network", "--sandbox", &name, &hosts])?;
+            if let Some((_, key)) = inv.env.iter().find(|(k, _)| k == KEY_ENV) {
+                use std::io::Write;
+                let mut child = Command::new("sbx")
+                    .args(["secret", "set-custom", "--sandbox", &name])
+                    .args(["--host", crate::collector::DEFAULT_LISTED_HOST])
+                    .args(["--env", KEY_ENV, "--value-stdin"])
+                    .stdin(Stdio::piped())
+                    .stdout(Stdio::piped())
+                    .stderr(Stdio::piped())
+                    .spawn()?;
+                if let Some(mut stdin) = child.stdin.take() {
+                    stdin.write_all(key.as_bytes())?;
+                }
+                let saved = child.wait_with_output()?;
+                // sbx prints the placeholder it generated and says the
+                // variable inside the sandbox has to be set to it.
+                let text = format!(
+                    "{}{}",
+                    String::from_utf8_lossy(&saved.stdout),
+                    String::from_utf8_lossy(&saved.stderr)
+                );
+                placeholder = text
+                    .lines()
+                    .find_map(|line| line.split_once("Generated placeholder:"))
+                    .map(|(_, value)| value.trim().to_string());
+            }
+        }
+        // Copy the probe to a folder inside the guest, then run it.
+        let script = format!(
+            "cp {probe} /tmp/heldbox-probe && chmod +x /tmp/heldbox-probe && /tmp/heldbox-probe probe --plan {plan}",
+            probe = shell_quote(inv.probe_exe),
+            plan = shell_quote(inv.plan_file)
+        );
+        let mut exec: Vec<String> = vec!["exec".into()];
+        if let Some(placeholder) = &placeholder {
+            exec.push("--env".into());
+            exec.push(format!("{KEY_ENV}={placeholder}"));
+        }
+        exec.extend([name.clone(), "sh".into(), "-c".into(), script]);
+        let exec_refs: Vec<&str> = exec.iter().map(String::as_str).collect();
+        let output = Self::sbx(&exec_refs);
+        let _ = Self::sbx(&["rm", "--force", &name]);
         output
     }
 }

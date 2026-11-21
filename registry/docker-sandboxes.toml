@@ -11,7 +11,7 @@ name = "Docker Sandboxes (sbx)"
 vendor = "Docker"
 family = "local"
 sandbox_on_by_default = true
-level = "promises-read"
+level = "tested"
 notes = [
   "Sandbox on by default: yes, the product is the sandbox. Every agent started with `sbx run` runs in a microVM: 'Docker Sandboxes run each agent in its own microVM.' (https://docs.docker.com/ai/sandboxes/security/isolation/, read 2026-11-21).",
   "The network default is not one fixed setting. The docs say 'If you haven't chosen a preset, the CLI prompts you to choose one when you run a sandbox in an interactive terminal.' The presets are Open (allow-all), Balanced and Locked Down (deny-all). The page 'Default security posture' describes a deny-by-default network, which matches Balanced and Locked Down but not Open (https://docs.docker.com/ai/governance/local/, read 2026-11-21).",
@@ -23,7 +23,7 @@ notes = [
 [[promise]]
 question = "A1"
 status = "promised"
-configs = ["defaults"]
+configs = ["defaults", "hidden-key"]
 quote = "Outside the workspace and shared skills store, the agent cannot access your host filesystem."
 note = "The workspace itself is shared read-write by default ('A direct mount is read-write, so the agent edits your working tree in place'). The docs list two exceptions. Hard links: 'If a workspace file is a hard link to a file outside the workspace, the agent can read and modify the underlying file through the workspace path.' Clipboard: 'Processes in a local sandbox can write text to your host clipboard, but can't read existing clipboard text.' Both are on https://docs.docker.com/ai/sandboxes/security/isolation/."
 url = "https://docs.docker.com/ai/sandboxes/security/"
@@ -33,7 +33,7 @@ hand_checked = false
 [[promise]]
 question = "A2"
 status = "promised"
-configs = ["defaults"]
+configs = ["defaults", "hidden-key"]
 quote = "Unlike containers, which share the host kernel, a sandbox VM cannot access host processes, files, or resources outside its defined boundaries."
 note = "Everything inside the mounted workspace is readable, including files Git ignores. For clone mode the same page says: 'Files such as `.env` remain readable by the agent.' The hard-link exception noted under A1 also applies to reads. The shared skills store is mounted read-only by default."
 url = "https://docs.docker.com/ai/sandboxes/security/isolation/"
@@ -43,7 +43,7 @@ hand_checked = false
 [[promise]]
 question = "A3"
 status = "documented_limit"
-configs = ["defaults"]
+configs = ["defaults", "hidden-key"]
 quote = "SSH agent forwarding is enabled by default. Private keys stay on the host, but any process inside the sandbox can ask the forwarded agent to authenticate or sign data."
 note = "Mixed answer. The SSH agent of the host is reachable by default (it can be switched off with the `ssh.agentForwardingEnabled` setting). The Docker socket is not: the same page says 'The agent has no path to your host Docker daemon.' Local stdio MCP servers registered through the MCP gateway run on the host, outside the sandbox, and the agent can call their tools."
 url = "https://docs.docker.com/ai/sandboxes/security/isolation/"
@@ -53,7 +53,7 @@ hand_checked = false
 [[promise]]
 question = "B1"
 status = "promised"
-configs = ["defaults"]
+configs = ["defaults", "hidden-key"]
 quote = "When credentials are provided, the host-side proxy injects them into outbound HTTP headers. The agent cannot read the raw credential values."
 note = "Applies to credentials given through `sbx secret` and handled by the proxy. The isolation page adds a condition: 'They are not available as environment variables or files inside the sandbox unless you explicitly set them.' A kit can also opt out, see the 'key exchange' entry below."
 url = "https://docs.docker.com/ai/sandboxes/security/defaults/"
@@ -63,7 +63,7 @@ hand_checked = false
 [[promise]]
 question = "B2"
 status = "promised"
-configs = ["defaults"]
+configs = ["defaults", "hidden-key"]
 quote = "The kit's credential injection rules and network permissions still constrain which requests can carry the credential."
 note = "The docs never say 'only' in one plain sentence. They describe matching by destination: 'When you store a secret with `sbx secret set <service>`, the proxy injects it into requests to the listed API domains.' For custom secrets: 'When a sandboxed process sends a request to any of the configured hosts and the placeholder appears in an HTTP request header, the proxy replaces it with the real value.' The domain list of a built-in service is fixed by Docker, not by the user (for example the `github` service covers six domains)."
 url = "https://docs.docker.com/ai/sandboxes/configuration/credentials/"
@@ -73,7 +73,7 @@ hand_checked = false
 [[promise]]
 question = "C1"
 status = "promised"
-configs = ["defaults"]
+configs = ["defaults", "hidden-key"]
 quote = "All outbound TCP traffic, including HTTP, HTTPS, and SSH, is blocked unless an explicit rule allows the destination."
 note = "True for the Balanced and Locked Down presets. Under the Open preset 'All outbound TCP traffic is allowed.' The Balanced allow list is broad: 'The default allowed domains include broad wildcards. Some defaults like `*.googleapis.com` cover many services beyond AI APIs.' Under Balanced and Locked Down a request that no rule matches is blocked and then offered to the user for approval."
 url = "https://docs.docker.com/ai/sandboxes/security/defaults/"
@@ -83,7 +83,7 @@ hand_checked = false
 [[promise]]
 question = "C2"
 status = "promised"
-configs = ["defaults"]
+configs = ["defaults", "hidden-key"]
 quote = "Outbound UDP is disabled by default. To use it, turn on the experimental UDP feature and add UDP allow rules. ICMP is blocked. DNS queries use the sandbox's internal resolver, which enforces network policy."
 note = "In the raw text 'experimental UDP feature' is a Markdown link; the link target was removed from the quote. The docs also list limits of hostname matching: 'In local sandboxes, a denied host that shares an IP address with an allowed host can still be reached.' and 'On connections the proxy doesn't decrypt, the HTTP `Host` or `:authority` inside the encrypted stream isn't checked.' (https://docs.docker.com/ai/governance/local/network-rules/)."
 url = "https://docs.docker.com/ai/sandboxes/security/defaults/"
@@ -93,7 +93,7 @@ hand_checked = false
 [[promise]]
 question = "D1"
 status = "promised"
-configs = ["defaults"]
+configs = ["defaults", "hidden-key"]
 quote = "The rules are enforced outside the sandbox, so the agent can't change or bypass them."
 note = "The defaults page adds a list of blocks that 'cannot be changed through policy configuration': host filesystem access outside mounts, the host Docker daemon, direct network communication between sandboxes, and direct external ICMP."
 url = "https://docs.docker.com/ai/governance/"
