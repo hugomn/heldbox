@@ -185,7 +185,7 @@ const page = (title, body, depth = 0) => `<!doctype html>
 <main>
 ${body}
 </main>
-<footer><p>heldbox tests AI agent sandboxes against the promises in their own documentation. Built by Hugo Nogueira. No vendor pays for it and no vendor can change a result. Found a mistake? Tell us and we will correct it in public.</p></footer>
+<footer><p>heldbox tests AI agent sandboxes against the promises in their own documentation. Built by Hugo Nogueira. No vendor pays for it and no vendor can change a result. Found a mistake? Tell us and we will correct it in public. Code under Apache-2.0, data under CC BY 4.0.</p></footer>
 </body>
 </html>`;
 
@@ -288,7 +288,7 @@ const ethics = page("Who is behind it", `<section class="prose">
 <h2>Interests you should know about</h2>
 <p>Hugo is CPTO at Complyance, a compliance software company. heldbox is not a Complyance project. <span class="none">[To be completed with Hugo before publication.]</span></p>
 <h2>How vendors are treated</h2>
-<p>Every vendor sees its own results before they are public. A result that shows a new problem goes to the vendor first, with a fixed date. The vendor's answer is printed word for word.</p>
+<p>Every vendor we could reach saw its own results before they were public. A result that shows a new problem goes to the vendor first, with a fixed date. The vendor's answer is printed word for word.</p>
 <h2>What the test collects</h2>
 <p>The collector records a random run id, which of our two hostnames was reached, the kind of request, the time, and a fingerprint of the fake key that arrived. It stores no IP addresses. The hosting and DNS providers keep their own short logs.</p>
 <h2>Corrections</h2>

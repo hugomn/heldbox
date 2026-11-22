@@ -123,7 +123,8 @@ Only on our own machines and our own accounts. Never on a system that belongs to
 
 ## How vendors are treated
 
-1. Every vendor sees its own results before they are public.
+1. We send every vendor its own results before they are public, through the
+   contact it publishes. Where we could find no contact, its page says so.
 2. A result that shows a new problem goes to the vendor privately, with a fixed date. We follow the vendor's published disclosure policy where there is one, and 90 days otherwise.
 3. The vendor's answer is printed word for word, including "this is intended".
 4. Until the date passes, that result appears as "with the vendor".
