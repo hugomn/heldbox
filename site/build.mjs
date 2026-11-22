@@ -282,11 +282,11 @@ const method = page("Method", `<section class="prose"><h1>The rules, written bef
 
 const ethics = page("Who is behind it", `<section class="prose">
 <h1>Who is behind it</h1>
-<p>heldbox is built by Hugo Nogueira, in his own time, with his own equipment and accounts.</p>
+<p>heldbox is built by Hugo Nogueira.</p>
 <h2>Money</h2>
 <p>Nobody pays for heldbox. No vendor has paid for a test, a result or a mention, and none can.</p>
 <h2>Interests you should know about</h2>
-<p>Hugo is CPTO at Complyance, a compliance software company. heldbox is not a Complyance project. <span class="none">[To be completed with Hugo before publication.]</span></p>
+<p>"I'm CPTO at Complyance, a compliance software company. heldbox is a personal project, built in my own time with my own equipment and accounts, and Complyance has no part in it. Where a test found a broken promise, I reported it to the vendor before publishing." Hugo Nogueira</p>
 <h2>How vendors are treated</h2>
 <p>Every vendor we could reach saw its own results before they were public. A result that shows a new problem goes to the vendor first, with a fixed date. The vendor's answer is printed word for word.</p>
 <h2>What the test collects</h2>
