@@ -21,7 +21,7 @@ use crate::plan::{KeyPlan, Plan, ProbeReport, Question};
 use crate::probe::sha256_hex;
 
 /// What was seen from outside the sandbox after one run.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 pub struct Observation {
     pub run_id: String,
     pub adapter: String,

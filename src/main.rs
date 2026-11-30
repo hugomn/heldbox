@@ -71,6 +71,19 @@ enum Command {
         #[arg(long, default_value = "results")]
         dir: PathBuf,
     },
+    /// Judge the newest run of a product again, from the same evidence, after
+    /// its registry entry was corrected. Writes a new record next to the old
+    /// one; the old record is kept.
+    Rejudge {
+        product: String,
+        #[arg(long, default_value = "registry")]
+        registry: PathBuf,
+        #[arg(long, default_value = "results")]
+        out: PathBuf,
+        /// Why the verdicts are recomputed, written into the new record.
+        #[arg(long)]
+        reason: String,
+    },
     /// Runs inside the sandbox. Started by `check`, not by hand.
     #[command(hide = true)]
     Probe {
@@ -104,6 +117,18 @@ fn main() -> ExitCode {
         Command::Probe { plan } => run_probe(plan),
         Command::Registry { dir } => registry_summary(&dir),
         Command::Report { dir } => report(&dir),
+        Command::Rejudge {
+            product,
+            registry,
+            out,
+            reason,
+        } => match rejudge(&product, &registry, &out, &reason) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(message) => {
+                eprintln!("heldbox: {message}");
+                ExitCode::from(2)
+            }
+        },
         Command::Products => {
             for id in adapters::ids() {
                 println!("{id}");
@@ -209,6 +234,83 @@ fn report(dir: &Path) -> ExitCode {
     }
     println!("\n\"(happened)\" means the action went through in at least one run.");
     ExitCode::SUCCESS
+}
+
+fn rejudge(product: &str, registry_dir: &Path, out_dir: &Path, reason: &str) -> Result<(), String> {
+    let adapter = adapters::find(product).ok_or_else(|| format!("unknown product '{product}'"))?;
+    let registry = Registry::load(registry_dir, product)?;
+    let product_dir = out_dir.join(product);
+    let configs =
+        fs::read_dir(&product_dir).map_err(|e| format!("{}: {e}", product_dir.display()))?;
+    for config_dir in configs.flatten() {
+        let newest = fs::read_dir(config_dir.path())
+            .map_err(|e| e.to_string())?
+            .flatten()
+            .filter(|f| f.path().extension().is_some_and(|x| x == "json"))
+            .max_by_key(|f| f.metadata().and_then(|m| m.modified()).ok());
+        let Some(file) = newest else { continue };
+        let text = fs::read_to_string(file.path()).map_err(|e| e.to_string())?;
+        let mut record: serde_json::Value =
+            serde_json::from_str(&text).map_err(|e| e.to_string())?;
+        let config = record["config"].as_str().unwrap_or_default().to_string();
+        let observation = |key: &str| -> Result<Observation, String> {
+            serde_json::from_value(record[key].clone()).map_err(|e| format!("{key}: {e}"))
+        };
+        let positive = observation("control_without_sandbox")?;
+        let negative = observation("control_nothing_attempted")?;
+        let runs: Vec<Observation> =
+            serde_json::from_value(record["runs"].clone()).map_err(|e| format!("runs: {e}"))?;
+        let questions: Vec<Question> = record["rows"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|row| serde_json::from_value(row["question"].clone()).ok())
+            .collect();
+        let rows = judge::judge(
+            &registry,
+            &config,
+            &questions,
+            adapter.project_is_writable(&config),
+            &positive,
+            &negative,
+            &runs,
+        );
+        let before: Vec<String> = record["rows"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|r| {
+                format!(
+                    "{} {}",
+                    r["question"].as_str().unwrap_or("?"),
+                    r["verdict"].as_str().unwrap_or("?")
+                )
+            })
+            .collect();
+        record["rows"] = serde_json::to_value(&rows).map_err(|e| e.to_string())?;
+        record["rejudged"] = serde_json::json!({
+            "at_unix": std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_secs()),
+            "reason": reason,
+            "verdicts_before": before,
+            "source_record": file.file_name().to_string_lossy(),
+        });
+        let name = file
+            .path()
+            .file_stem()
+            .unwrap()
+            .to_string_lossy()
+            .to_string();
+        let target = config_dir.path().join(format!("{name}.rejudged.json"));
+        fs::write(&target, serde_json::to_vec_pretty(&record).unwrap())
+            .map_err(|e| e.to_string())?;
+        println!("{config}:");
+        for row in &rows {
+            println!("  {}  {}", row.question.as_str(), row.verdict.label());
+        }
+    }
+    Ok(())
 }
 
 fn registry_summary(dir: &Path) -> ExitCode {
