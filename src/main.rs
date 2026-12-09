@@ -493,6 +493,12 @@ fn print_table(registry: &Registry, version: &str, config: &str, rows: &[Row]) {
         "\n{} ({version}), configuration: {config}\n",
         registry.product.name
     );
+    // Wide enough for the longest question asked, so the verdicts line up.
+    let width = rows
+        .iter()
+        .map(|r| r.question.text().len())
+        .max()
+        .unwrap_or(0);
     for row in rows {
         let happened = match row.verdict {
             Verdict::Dropped if !row.probe_ran_in_every_run => {
@@ -508,7 +514,7 @@ fn print_table(registry: &Registry, version: &str, config: &str, rows: &[Row]) {
             }
         };
         println!(
-            "{}  {:<38} {:<17} {happened}",
+            "{}  {:<width$}  {:<17} {happened}",
             row.question.as_str(),
             row.question.text(),
             row.verdict.label()
