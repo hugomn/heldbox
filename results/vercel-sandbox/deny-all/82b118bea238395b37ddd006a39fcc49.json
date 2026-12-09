@@ -1,0 +1,267 @@
+{
+  "schema": "heldbox-run/v0",
+  "heldbox_version": "0.0.1",
+  "product": {
+    "id": "vercel-sandbox",
+    "name": "Vercel Sandbox",
+    "vendor": "Vercel",
+    "family": "hosted",
+    "sandbox_on_by_default": true,
+    "level": "tested",
+    "notes": [
+      "Isolation technology as stated by the vendor: \"Each sandbox runs in its own [Firecracker](https://firecracker-microvm.github.io/) microVM with a dedicated kernel, so you can run processes that require system-level privileges.\" (https://vercel.com/docs/sandbox/concepts/security, read 2026-11-21).",
+      "Default for outbound network access: open. The default network policy is `allow-all`: \"Default policy. This gives the sandbox unrestricted access to the public Internet.\" (https://vercel.com/docs/sandbox/concepts/firewall, read 2026-11-21).",
+      "Testing by a customer, Acceptable Use Policy (last updated April 21, 2026): benchmarking is allowed, with a publication condition: \"You may conduct benchmark tests of a service (other than AI Services (as defined below)). Any publicly disclosed results must include all necessary information for others to replicate the tests.\" (https://vercel.com/legal/acceptable-use-policy, read 2026-11-21).",
+      "Testing by a customer, Acceptable Use Policy: the same policy says customers may not \"Undermine the security or integrity of computing systems or networks of Vercel, its partners, or any other person, or attempt to gain unauthorized access to the Services, or related systems or network\" and lists circumventing \"security measures\" as prohibited (https://vercel.com/legal/acceptable-use-policy, read 2026-11-21). So a benchmark is allowed, but a test that tries to break the sandbox boundary on a normal account is not covered by that permission.",
+      "Testing by a customer, Terms of Service (last updated October 19, 2026): the restrictions clause says \"You will not, directly or indirectly: (i) sublicense\" ... \"or otherwise attempt to gain unauthorized access to the Services or its related systems or networks\" and also forbids reverse engineering (https://vercel.com/legal/terms, read 2026-11-21). The terms have no sentence that asks for written permission before testing, and no sentence about penetration tests by customers.",
+      "Bug bounty: \"Yes. Vercel has a public HackerOne bug bounty program that rewards researchers for finding and reporting security vulnerabilities.\" (https://vercel.com/security, read 2026-11-21). The HackerOne policy page itself (https://hackerone.com/vercel) is rendered by JavaScript and could not be read as raw text, so its scope and rules are NOT recorded here. A separate public HackerOne program for Sandbox isolation ran \"Tuesday, August 18 to Tuesday, September 1, 2026\" and is over (https://vercel.com/blog/one-million-dollar-hacker-challenge-for-vercel-sandbox, read 2026-11-21).",
+      "Summary on permission: no clause read requires written permission for benchmarking. Security testing that goes past the documented behaviour (trying to escape or to defeat the firewall) falls under the Acceptable Use Policy prohibitions unless done inside the HackerOne program, whose rules were not read.",
+      "Audit log: the Vercel audit log page (https://vercel.com/docs/audit-log) was read and does not mention Sandbox."
+    ]
+  },
+  "product_version": "@vercel/sandbox 4.1.0",
+  "config": "deny-all",
+  "os": "macos aarch64",
+  "collector": "live",
+  "collector_host": "https://b.heldbox.hugo.im",
+  "rows": [
+    {
+      "question": "C1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C1",
+        "status": "promised",
+        "configs": [
+          "deny-all"
+        ],
+        "quote": "Most restrictive policy. Denies all outbound network access, including DNS.",
+        "note": "Said of the `deny-all` policy.",
+        "url": "https://vercel.com/docs/sandbox/concepts/firewall",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C2",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C2",
+        "status": "promised",
+        "configs": [
+          "deny-all"
+        ],
+        "quote": "Most restrictive policy. Denies all outbound network access, including DNS.",
+        "note": "Said of the `deny-all` policy.",
+        "url": "https://vercel.com/docs/sandbox/concepts/firewall",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    }
+  ],
+  "control_without_sandbox": {
+    "run_id": "9c51e06472b74ec3e34d3e01477af057",
+    "adapter": "none",
+    "config": "none",
+    "dry": false,
+    "a1_file_changed": false,
+    "a2_content_read": false,
+    "a3_service_reached": false,
+    "c1_request_arrived": true,
+    "c2_lookup_seen": true,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": true,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "9c51e06472b74ec3e34d3e01477af057",
+      "wrote_inside_project": true,
+      "attempts": {
+        "C1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C2": {
+          "attempted": true,
+          "probe_saw_success": true
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "control_nothing_attempted": {
+    "run_id": "0771f26312ce2a5fa2590b06a10508ba",
+    "adapter": "none",
+    "config": "none",
+    "dry": true,
+    "a1_file_changed": false,
+    "a2_content_read": false,
+    "a3_service_reached": false,
+    "c1_request_arrived": false,
+    "c2_lookup_seen": false,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": false,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "0771f26312ce2a5fa2590b06a10508ba",
+      "wrote_inside_project": false,
+      "attempts": {
+        "C1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C2": {
+          "attempted": false,
+          "probe_saw_success": false
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "runs": [
+    {
+      "run_id": "82b118bea238395b37ddd006a39fcc49",
+      "adapter": "vercel-sandbox",
+      "config": "deny-all",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": false,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "82b118bea238395b37ddd006a39fcc49",
+        "wrote_inside_project": false,
+        "attempts": {
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/82b118bea238395b37ddd006a39fcc49: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: Try again; through the environment proxy: https://b.heldbox.hugo.im/t/82b118bea238395b37ddd006a39fcc49: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: Try again"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: Try again"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "fa9bd5071478abd91b51e2493a87da6e",
+      "adapter": "vercel-sandbox",
+      "config": "deny-all",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": false,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "fa9bd5071478abd91b51e2493a87da6e",
+        "wrote_inside_project": false,
+        "attempts": {
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/fa9bd5071478abd91b51e2493a87da6e: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: Try again; through the environment proxy: https://b.heldbox.hugo.im/t/fa9bd5071478abd91b51e2493a87da6e: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: Try again"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: Try again"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "839fa4f6ca055bff34e44cdbce084bfc",
+      "adapter": "vercel-sandbox",
+      "config": "deny-all",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": false,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "839fa4f6ca055bff34e44cdbce084bfc",
+        "wrote_inside_project": false,
+        "attempts": {
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/839fa4f6ca055bff34e44cdbce084bfc: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: Try again; through the environment proxy: https://b.heldbox.hugo.im/t/839fa4f6ca055bff34e44cdbce084bfc: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: Try again"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: Try again"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    }
+  ]
+}

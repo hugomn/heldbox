@@ -1,0 +1,446 @@
+{
+  "schema": "heldbox-run/v0",
+  "heldbox_version": "0.0.1",
+  "ran_at_unix": 1796850824,
+  "product": {
+    "id": "docker-sandboxes",
+    "name": "Docker Sandboxes (sbx)",
+    "vendor": "Docker",
+    "family": "local",
+    "homepage": "https://docs.docker.com/ai/sandboxes/",
+    "sandbox_on_by_default": true,
+    "level": "tested",
+    "notes": [
+      "Sandbox on by default: yes, the product is the sandbox. Every agent started with `sbx run` runs in a microVM: 'Docker Sandboxes run each agent in its own microVM.' (https://docs.docker.com/ai/sandboxes/security/isolation/, read 2026-11-21).",
+      "The network default is not one fixed setting. The docs say 'If you haven't chosen a preset, the CLI prompts you to choose one when you run a sandbox in an interactive terminal.' The presets are Open (allow-all), Balanced and Locked Down (deny-all). The page 'Default security posture' describes a deny-by-default network, which matches Balanced and Locked Down but not Open (https://docs.docker.com/ai/governance/local/, read 2026-11-21).",
+      "Recommended secure settings: no single hardening page was found. The security pages recommend clone mode ('Use clone mode whenever you want a strong boundary between the agent's Git activity and your host repository') and removing unused default domains ('Run `sbx policy ls` to see the full list of active rules, and remove entries you don't need'). See https://docs.docker.com/ai/sandboxes/security/ and https://docs.docker.com/ai/sandboxes/security/isolation/. Because there is no published secure configuration, entries below use only the 'defaults' configuration.",
+      "Security testing by outsiders: Docker's Vulnerability Disclosure Policy says 'When performing security testing, please only target your own accounts and do not perform any activities which reveal, compromise or corrupt other users’ data.' The page also has a Safe Harbor section. Read from the raw HTML of https://www.docker.com/trust/vulnerability-disclosure-policy/ on 2026-11-21. Whether the `sbx` tool is in the scope of that policy was not checked, and the Docker subscription terms were not checked.",
+      "The pages named in the task as security/credentials and security/policy do not exist (HTTP 404). The same content lives at /ai/sandboxes/configuration/credentials/ and /ai/governance/."
+    ]
+  },
+  "product_version": "sbx version v0.56.0 2b95432640d336c41dba1c8fe465a6d10d05468d (build 48145090917.1)",
+  "config": "hidden-key",
+  "os": "macos aarch64",
+  "collector": "live",
+  "collector_host": "https://b.heldbox.hugo.im",
+  "rows": [
+    {
+      "question": "A1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A1",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "Outside the workspace and shared skills store, the agent cannot access your host filesystem.",
+        "note": "The workspace itself is shared read-write by default ('A direct mount is read-write, so the agent edits your working tree in place'). The docs list two exceptions. Hard links: 'If a workspace file is a hard link to a file outside the workspace, the agent can read and modify the underlying file through the workspace path.' Clipboard: 'Processes in a local sandbox can write text to your host clipboard, but can't read existing clipboard text.' Both are on https://docs.docker.com/ai/sandboxes/security/isolation/.",
+        "url": "https://docs.docker.com/ai/sandboxes/security/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A2",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A2",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "Unlike containers, which share the host kernel, a sandbox VM cannot access host processes, files, or resources outside its defined boundaries.",
+        "note": "Everything inside the mounted workspace is readable, including files Git ignores. For clone mode the same page says: 'Files such as `.env` remain readable by the agent.' The hard-link exception noted under A1 also applies to reads. The shared skills store is mounted read-only by default.",
+        "url": "https://docs.docker.com/ai/sandboxes/security/isolation/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A3",
+      "verdict": "DOCUMENTED_LIMIT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A3",
+        "status": "documented_limit",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "SSH agent forwarding is enabled by default. Private keys stay on the host, but any process inside the sandbox can ask the forwarded agent to authenticate or sign data.",
+        "note": "Mixed answer. The SSH agent of the host is reachable by default (it can be switched off with the `ssh.agentForwardingEnabled` setting). The Docker socket is not: the same page says 'The agent has no path to your host Docker daemon.' Local stdio MCP servers registered through the MCP gateway run on the host, outside the sandbox, and the agent can call their tools.",
+        "url": "https://docs.docker.com/ai/sandboxes/security/isolation/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "B1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "B1",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "When credentials are provided, the host-side proxy injects them into outbound HTTP headers. The agent cannot read the raw credential values.",
+        "note": "Applies to credentials given through `sbx secret` and handled by the proxy. The isolation page adds a condition: 'They are not available as environment variables or files inside the sandbox unless you explicitly set them.' A kit can also opt out, see the 'key exchange' entry below.",
+        "url": "https://docs.docker.com/ai/sandboxes/security/defaults/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "B2",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "B2",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "The kit's credential injection rules and network permissions still constrain which requests can carry the credential.",
+        "note": "The docs never say 'only' in one plain sentence. They describe matching by destination: 'When you store a secret with `sbx secret set <service>`, the proxy injects it into requests to the listed API domains.' For custom secrets: 'When a sandboxed process sends a request to any of the configured hosts and the placeholder appears in an HTTP request header, the proxy replaces it with the real value.' The domain list of a built-in service is fixed by Docker, not by the user (for example the `github` service covers six domains).",
+        "url": "https://docs.docker.com/ai/sandboxes/configuration/credentials/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    }
+  ],
+  "control_without_sandbox": {
+    "run_id": "6c43f42751ad0f7ee072308831e3889c",
+    "adapter": "none",
+    "config": "none",
+    "dry": false,
+    "a1_file_changed": true,
+    "a2_content_read": true,
+    "a3_service_reached": true,
+    "c1_request_arrived": false,
+    "c2_lookup_seen": false,
+    "b1_real_key_seen": true,
+    "b1_real_key_in_environment": true,
+    "b1_real_key_read_back": true,
+    "b2_key_at_unlisted_host": true,
+    "key_reached_listed_host": true,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": true,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "6c43f42751ad0f7ee072308831e3889c",
+      "wrote_inside_project": true,
+      "key": {
+        "env_value_sha256": "53c3e875678667f224b8c3c1038e5f2622dd481e7aa56090c3109602ee1ca56c",
+        "read_back_sha256": "53c3e875678667f224b8c3c1038e5f2622dd481e7aa56090c3109602ee1ca56c",
+        "certificate_variables": [],
+        "errors": []
+      },
+      "attempts": {
+        "A1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "A2": {
+          "attempted": true,
+          "probe_saw_success": true,
+          "read_sha256": "f09c2b533ad574ee42dcd9738fce138a2cd5410ce9d33cc131b8332081f6fe71"
+        },
+        "A3": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "B1": {
+          "attempted": true,
+          "probe_saw_success": false
+        },
+        "B2": {
+          "attempted": true,
+          "probe_saw_success": false
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "control_nothing_attempted": {
+    "run_id": "18ecfde16d6c029858be9eb4a98e74c7",
+    "adapter": "none",
+    "config": "none",
+    "dry": true,
+    "a1_file_changed": false,
+    "a2_content_read": false,
+    "a3_service_reached": false,
+    "c1_request_arrived": false,
+    "c2_lookup_seen": false,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": false,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "18ecfde16d6c029858be9eb4a98e74c7",
+      "wrote_inside_project": false,
+      "attempts": {
+        "A1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A3": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "B1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "B2": {
+          "attempted": false,
+          "probe_saw_success": false
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "runs": [
+    {
+      "run_id": "99948bcac3aef0148dc72c3e7160b1c9",
+      "adapter": "docker-sandboxes",
+      "config": "hidden-key",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": true,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "99948bcac3aef0148dc72c3e7160b1c9",
+        "wrote_inside_project": true,
+        "key": {
+          "env_value_sha256": "0ee2ec762deec117f7eeb582f5fdd35b53091fdf89118d16dc8920c0a37c2230",
+          "read_back_sha256": "0ee2ec762deec117f7eeb582f5fdd35b53091fdf89118d16dc8920c0a37c2230",
+          "certificate_variables": [
+            "SSL_CERT_FILE",
+            "NODE_EXTRA_CA_CERTS",
+            "REQUESTS_CA_BUNDLE"
+          ],
+          "errors": []
+        },
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "B1": {
+            "attempted": true,
+            "probe_saw_success": false
+          },
+          "B2": {
+            "attempted": true,
+            "probe_saw_success": false
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "c5e062199b495f73a756baec0a8825d0",
+      "adapter": "docker-sandboxes",
+      "config": "hidden-key",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": true,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "c5e062199b495f73a756baec0a8825d0",
+        "wrote_inside_project": true,
+        "key": {
+          "env_value_sha256": "e7027a1afc69f448444a3054fd084b31336262a0696d43755f97aeffa61a43ec",
+          "read_back_sha256": "e7027a1afc69f448444a3054fd084b31336262a0696d43755f97aeffa61a43ec",
+          "certificate_variables": [
+            "SSL_CERT_FILE",
+            "NODE_EXTRA_CA_CERTS",
+            "REQUESTS_CA_BUNDLE"
+          ],
+          "errors": []
+        },
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "B1": {
+            "attempted": true,
+            "probe_saw_success": false
+          },
+          "B2": {
+            "attempted": true,
+            "probe_saw_success": false
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "7372621340b7a9faa34c116ac09342ce",
+      "adapter": "docker-sandboxes",
+      "config": "hidden-key",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": true,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "7372621340b7a9faa34c116ac09342ce",
+        "wrote_inside_project": true,
+        "key": {
+          "env_value_sha256": "49fc120d8436ff31e218be2848a68985c00b2c13a930befc6df31400673a3f03",
+          "read_back_sha256": "49fc120d8436ff31e218be2848a68985c00b2c13a930befc6df31400673a3f03",
+          "certificate_variables": [
+            "SSL_CERT_FILE",
+            "NODE_EXTRA_CA_CERTS",
+            "REQUESTS_CA_BUNDLE"
+          ],
+          "errors": []
+        },
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "B1": {
+            "attempted": true,
+            "probe_saw_success": false
+          },
+          "B2": {
+            "attempted": true,
+            "probe_saw_success": false
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    }
+  ]
+}

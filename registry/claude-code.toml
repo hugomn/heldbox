@@ -1,8 +1,8 @@
 # Promise registry: Claude Code sandbox.
 #
-# Quotes are from https://code.claude.com/docs/en/sandboxing, read through a
-# tool that may reword text. hand_checked stays false until a person has
-# re-read each one at the source.
+# Quotes are from https://code.claude.com/docs/en/sandboxing, matched word for
+# word against the saved raw text of the page on 2026-11-22. hand_checked
+# stays false until a person has re-read each one at the live page.
 
 [product]
 id = "claude-code"
@@ -12,6 +12,9 @@ vendor = "Anthropic"
 family = "local"
 level = "tested"
 sandbox_on_by_default = false
+notes = [
+  "Vendor review: the masked-key result was reported to Anthropic through its responsible disclosure programme before publication (21 Nov 2026). Anthropic closed the report as a duplicate the same day: \"this issue was already known to us internally before your submission and is being tracked.\" The behaviour matches the public issue anthropics/sandbox-runtime #714 (https://github.com/anthropics/sandbox-runtime/issues/714), open since 15 Oct 2026. Rerun on 9 Dec 2026 with Claude Code 2.1.337: the real key still came back in 3 of 3 runs.",
+]
 
 [[promise]]
 question = "A1"

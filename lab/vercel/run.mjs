@@ -49,6 +49,10 @@ for (const line of readFileSync(new URL(".env.local", import.meta.url), "utf8").
 const policy = networkPolicy();
 const sandbox = await Sandbox.create({
   timeout: 5 * 60 * 1000,
+  // Each run is thrown away. Without this the SDK keeps a snapshot of every
+  // sandbox, which filled the Hobby plan's snapshot storage on 9 Dec 2026.
+  // It does not change the network policy or the credentials under test.
+  persistent: false,
   ...(policy ? { networkPolicy: policy } : {}),
 });
 try {

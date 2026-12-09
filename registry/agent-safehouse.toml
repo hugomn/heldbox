@@ -2,8 +2,8 @@
 #
 # Quotes were copied from the raw Markdown in github.com/eugene1g/agent-safehouse
 # (README.md and docs/docs/*.md on the main branch, the source of
-# https://agent-safehouse.dev/docs/), downloaded on 2026-11-21. Nothing was run
-# or tested. hand_checked stays false until a person has re-read each quote.
+# https://agent-safehouse.dev/docs/), downloaded on 2026-11-21. Collected before any
+# test ran. hand_checked stays false until a person has re-read each quote.
 #
 # The project does not publish a separate "secure" configuration, so every
 # entry is for "defaults": `safehouse <agent>` with no `--enable` options.
@@ -17,6 +17,7 @@ family = "local"
 sandbox_on_by_default = true
 level = "tested"
 notes = [
+  "Vendor contact: these results were not sent to the maintainer before publication, because we could find no published security or other contact for the project. None of the results here is Broken.",
   "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
   "Latest release: v0.13.1, published 2026-11-12 (GitHub API, repos/eugene1g/agent-safehouse/releases/latest, read 2026-11-21).",
   "macOS only. Safehouse is a wrapper around `sandbox-exec`: every command started through `safehouse` is sandboxed, so sandbox_on_by_default is true. Network access is open by default.",

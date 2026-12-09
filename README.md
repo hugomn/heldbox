@@ -55,7 +55,7 @@ machine inside them, so A1 to A3 are not asked there.
    either control fails, the question is dropped and shown as dropped.
 
 The full rules, including the ways a result can look right and be wrong, are
-in `docs/rules-draft.md`.
+in `docs/rules.md`.
 
 ## Run it
 
@@ -71,7 +71,9 @@ cargo build
 `check` plants its marker files, runs the two controls, runs the test three
 times inside the sandbox and prints one line per question, with the vendor's
 sentence under it. The full record, with versions and every observation, is
-written to `results/<product>/<configuration>/`.
+written to `results/<product>/<configuration>/`. The records behind the
+published results are already there, and the site links each result to its
+file.
 
 Other useful commands:
 

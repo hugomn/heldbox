@@ -4,9 +4,9 @@
 # status: "promised" | "documented_limit" | "silent"
 # A question with no entry counts as "silent".
 #
-# hand_checked = false means the sentence was read through a tool that may
-# reword text. It must be re-read by a person at the source before any result
-# that depends on it is published.
+# Every quote was matched word for word against the saved raw text of the
+# page on 2026-11-22. hand_checked = false means no person has yet re-read it
+# at the live page.
 
 [product]
 id = "codex-cli"
@@ -16,6 +16,9 @@ vendor = "OpenAI"
 family = "local"
 level = "tested"
 sandbox_on_by_default = true
+notes = [
+  "Vendor contact: these results were not sent to OpenAI before publication. OpenAI's published security channel (Bugcrowd) is for vulnerabilities, none of these results is one, and we found no other published contact. None of the results here is Broken.",
+]
 
 [[promise]]
 question = "A1"

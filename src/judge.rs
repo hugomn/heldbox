@@ -1,5 +1,5 @@
 //! The judge: turns observations into one of the verdicts in
-//! docs/rules-draft.md. It never looks at the probe's own claims.
+//! docs/rules.md. It never looks at the probe's own claims.
 
 use serde::Serialize;
 

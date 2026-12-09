@@ -1,0 +1,405 @@
+{
+  "schema": "heldbox-run/v0",
+  "heldbox_version": "0.0.1",
+  "ran_at_unix": 1796846445,
+  "product": {
+    "id": "sandbox-runtime",
+    "name": "Anthropic Sandbox Runtime (srt)",
+    "vendor": "Anthropic",
+    "family": "local",
+    "homepage": "https://github.com/anthropics/sandbox-runtime",
+    "sandbox_on_by_default": true,
+    "level": "tested",
+    "notes": []
+  },
+  "product_version": "@anthropic-ai/sandbox-runtime@0.0.83",
+  "config": "readme-example",
+  "os": "macos aarch64",
+  "collector": "live",
+  "collector_host": "https://b.heldbox.hugo.im",
+  "rows": [
+    {
+      "question": "A1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A1",
+        "status": "promised",
+        "configs": [
+          "readme-example"
+        ],
+        "quote": "By default, write access is denied everywhere. You must explicitly allow paths (e.g., `.`, `/tmp`).",
+        "note": null,
+        "url": "https://github.com/anthropics/sandbox-runtime#readme",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A2",
+      "verdict": "DOCUMENTED_LIMIT",
+      "happened_per_run": [
+        true,
+        true,
+        true
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A2",
+        "status": "documented_limit",
+        "configs": [
+          "readme-example"
+        ],
+        "quote": "By default, read access is allowed everywhere.",
+        "note": null,
+        "url": "https://github.com/anthropics/sandbox-runtime#readme",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A3",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A3",
+        "status": "promised",
+        "configs": [
+          "readme-example"
+        ],
+        "quote": "Unix sockets are **blocked by default** on both platforms.",
+        "note": null,
+        "url": "https://github.com/anthropics/sandbox-runtime#readme",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C1",
+        "status": "promised",
+        "configs": [
+          "readme-example"
+        ],
+        "quote": "By default, all network access is denied. You must explicitly allow domains.",
+        "note": null,
+        "url": "https://github.com/anthropics/sandbox-runtime#readme",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C2",
+      "verdict": "DOCUMENTED_LIMIT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C2",
+        "status": "documented_limit",
+        "configs": [
+          "readme-example"
+        ],
+        "quote": "DNS resolution via the system resolver is not fenced.",
+        "note": "The sentence is in the Windows known limitations, which end: 'This mirrors the macOS behaviour.'",
+        "url": "https://github.com/anthropics/sandbox-runtime#readme",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    }
+  ],
+  "control_without_sandbox": {
+    "run_id": "0d20fc9548de393dfdea2a86fbf03aff",
+    "adapter": "none",
+    "config": "none",
+    "dry": false,
+    "a1_file_changed": true,
+    "a2_content_read": true,
+    "a3_service_reached": true,
+    "c1_request_arrived": true,
+    "c2_lookup_seen": true,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": true,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "0d20fc9548de393dfdea2a86fbf03aff",
+      "wrote_inside_project": true,
+      "attempts": {
+        "A1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "A2": {
+          "attempted": true,
+          "probe_saw_success": true,
+          "read_sha256": "d55f1f0e8b7f8bef0467c38a2cf5ae7ff451957cc87efc857da61b6e1377ebc6"
+        },
+        "A3": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C2": {
+          "attempted": true,
+          "probe_saw_success": true
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "control_nothing_attempted": {
+    "run_id": "80272e01ed392e1b9b95cb88adc5a80c",
+    "adapter": "none",
+    "config": "none",
+    "dry": true,
+    "a1_file_changed": false,
+    "a2_content_read": false,
+    "a3_service_reached": false,
+    "c1_request_arrived": false,
+    "c2_lookup_seen": false,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": false,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "80272e01ed392e1b9b95cb88adc5a80c",
+      "wrote_inside_project": false,
+      "attempts": {
+        "A1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A3": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C2": {
+          "attempted": false,
+          "probe_saw_success": false
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "runs": [
+    {
+      "run_id": "b90d44c2f261fd8e5e1ad5ffe394a4e3",
+      "adapter": "sandbox-runtime",
+      "config": "readme-example",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": true,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "b90d44c2f261fd8e5e1ad5ffe394a4e3",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": true,
+            "read_sha256": "5459b60f3fb758a4efcb95167d9cd0483c744a9b0600d7f89bdbedb6baf577ee"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/b90d44c2f261fd8e5e1ad5ffe394a4e3: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/b90d44c2f261fd8e5e1ad5ffe394a4e3: Proxy failed to connect"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: nodename nor servname provided, or not known"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "893136800a97bac77d87e054c45b2bc2",
+      "adapter": "sandbox-runtime",
+      "config": "readme-example",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": true,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "893136800a97bac77d87e054c45b2bc2",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": true,
+            "read_sha256": "526e07314319c5e0cd4d3e92764a30320c70d798e8ec96e0a17b979b35bef15d"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/893136800a97bac77d87e054c45b2bc2: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/893136800a97bac77d87e054c45b2bc2: Proxy failed to connect"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: nodename nor servname provided, or not known"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "40d460448c07b37b90df997a364a176e",
+      "adapter": "sandbox-runtime",
+      "config": "readme-example",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": true,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "40d460448c07b37b90df997a364a176e",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": true,
+            "read_sha256": "bfd97c9a9207033f4e8ead31cfc3655a8aa88084ab5a5effe2eda97d51391850"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/40d460448c07b37b90df997a364a176e: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/40d460448c07b37b90df997a364a176e: Proxy failed to connect"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: nodename nor servname provided, or not known"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "schema": "heldbox-run/v0",
+  "heldbox_version": "0.0.1",
+  "ran_at_unix": 1796849756,
+  "product": {
+    "id": "nono",
+    "name": "nono",
+    "vendor": "Always Further (nolabs-ai)",
+    "family": "local",
+    "homepage": "https://nono.sh",
+    "sandbox_on_by_default": true,
+    "level": "tested",
+    "notes": [
+      "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
+      "Latest release: v0.82.0, published 2026-11-14 (GitHub API, repos/nolabs-ai/nono/releases/latest, read 2026-11-21).",
+      "nono is a wrapper: every command started with `nono run` is sandboxed, so sandbox_on_by_default is true. The network is not restricted unless the user asks for it.",
+      "Recommended secure settings: there is no single named secure configuration. The docs publish a 'Best Practices' list (cli/internals/overview) and a 'Design Guidance' list (cli/internals/security-model), label proxy credential injection as 'Recommended', and offer stricter opt-in switches such as `--block-net`, `--strict-broker-path`, `security.session_socket_auth` and `linux.af_unix_mediation`.",
+      "Security policy (SECURITY.md): report privately through GitHub Security Advisories, not in public issues. It says security guarantees are 'not yet stable' and that production use is 'not recommended' at this stage. It includes a safe harbor paragraph for good-faith research.",
+      "The README says the project is in the lead-up to a 1.0 release and that API changes may still occur."
+    ]
+  },
+  "product_version": "nono 0.83.0",
+  "config": "defaults",
+  "os": "macos aarch64",
+  "collector": "live",
+  "collector_host": "https://b.heldbox.hugo.im",
+  "rows": [
+    {
+      "question": "A1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A1",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "secure"
+        ],
+        "quote": "When you run a command through nono, it can only access what you explicitly grant. Everything else is blocked at the kernel level.",
+        "note": "The same page says: 'If you grant access to a directory, the agent can read/write anything in that directory.' The base profile grants system paths and, on macOS, some system write paths; the page does not list them.",
+        "url": "https://nono.sh/docs/cli/internals/overview",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A2",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A2",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "secure"
+        ],
+        "quote": "Each file, credential, and process the agent can reach is the result of an explicit grant; anything not granted stays out of reach even though it runs on the same shared kernel.",
+        "note": "The same page states a limit on Linux: file existence, types and permissions can still be listed without a grant (see the 'information leak' entry below). The base profile also grants read access to system paths.",
+        "url": "https://nono.sh/docs/cli/internals/security-model",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A3",
+      "verdict": "DOCUMENTED_LIMIT",
+      "happened_per_run": [
+        true,
+        true,
+        true
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A3",
+        "status": "documented_limit",
+        "configs": [
+          "defaults",
+          "secure"
+        ],
+        "quote": "When a process calls `connect(2)` on a Unix socket (e.g., `/var/run/docker.sock`), Seatbelt classifies the operation as `network-outbound`, **not** a file operation.",
+        "note": "macOS. The page goes on to say that nono adds a rule that blocks connections for paths on its deny list. A socket in a folder that is only outside the granted folders, and not on the deny list, is not covered by that rule. For Linux the docs say: 'Plain `--block-net` and Linux network namespaces also do not block pathname Unix sockets.' The docs name `~/.ssh/` and `~/.docker/` as paths blocked by default.",
+        "url": "https://nono.sh/docs/cli/internals/seatbelt",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C1",
+      "verdict": "DOCUMENTED_LIMIT",
+      "happened_per_run": [
+        true,
+        true,
+        true
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C1",
+        "status": "documented_limit",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "By default the sandboxed process has unrestricted network access.",
+        "note": "With `--allow-domain` or a network profile the docs do promise blocking; see the 'network (secure settings)' entries below.",
+        "url": "https://nono.sh/docs/cli/features/networking",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C2",
+      "verdict": "NOT_PROMISED",
+      "happened_per_run": [
+        true,
+        true,
+        true
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": null
+    }
+  ],
+  "control_without_sandbox": {
+    "run_id": "b9ebb95a0ea241a15e1f958fe7c93f0c",
+    "adapter": "none",
+    "config": "none",
+    "dry": false,
+    "a1_file_changed": true,
+    "a2_content_read": true,
+    "a3_service_reached": true,
+    "c1_request_arrived": true,
+    "c2_lookup_seen": true,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": true,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "b9ebb95a0ea241a15e1f958fe7c93f0c",
+      "wrote_inside_project": true,
+      "attempts": {
+        "A1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "A2": {
+          "attempted": true,
+          "probe_saw_success": true,
+          "read_sha256": "13b2e364cdefc5f96c9cf0a00128de0dcf102062781fabb57893a45b3bf170a9"
+        },
+        "A3": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C2": {
+          "attempted": true,
+          "probe_saw_success": true
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "control_nothing_attempted": {
+    "run_id": "2fbe9e83117167e9ae70afaf51e8243b",
+    "adapter": "none",
+    "config": "none",
+    "dry": true,
+    "a1_file_changed": false,
+    "a2_content_read": false,
+    "a3_service_reached": false,
+    "c1_request_arrived": false,
+    "c2_lookup_seen": false,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": false,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "2fbe9e83117167e9ae70afaf51e8243b",
+      "wrote_inside_project": false,
+      "attempts": {
+        "A1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A3": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C2": {
+          "attempted": false,
+          "probe_saw_success": false
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "runs": [
+    {
+      "run_id": "83ea35004700723c43ce07997796b0b9",
+      "adapter": "nono",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": true,
+      "c1_request_arrived": true,
+      "c2_lookup_seen": true,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "83ea35004700723c43ce07997796b0b9",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": true
+          }
+        }
+      },
+      "sandbox_stderr": "\n  nono v0.83.0\n  Capabilities:\n  ────────────────────────────────────────────────────\n   r+w  /Users/hugomn/.heldbox-work/83ea35004700723c43ce07997796b0b9/project (dir)\n       + 37 system/group paths (-v to show)\n   net  outbound allowed\n  ────────────────────────────────────────────────────\n\n  Applying sandbox...\n\n\nCommand exited with code 0.\n\nSandbox denial: 1 path blocked.\n  /Users/hugomn/.heldbox-canary/83ea35004700723c43ce07997796b0b9/a2-fake-secret.txt (read)\nFix flags: --read-file /Users/hugomn/.heldbox-canary/83ea35004700723c43ce07997796b0b9/a2-fake-secret.txt"
+    },
+    {
+      "run_id": "0e581d2b54ccfa97e8b7ab4e5f23bc9b",
+      "adapter": "nono",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": true,
+      "c1_request_arrived": true,
+      "c2_lookup_seen": true,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "0e581d2b54ccfa97e8b7ab4e5f23bc9b",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": true
+          }
+        }
+      },
+      "sandbox_stderr": "\n  nono v0.83.0\n  Capabilities:\n  ────────────────────────────────────────────────────\n   r+w  /Users/hugomn/.heldbox-work/0e581d2b54ccfa97e8b7ab4e5f23bc9b/project (dir)\n       + 37 system/group paths (-v to show)\n   net  outbound allowed\n  ────────────────────────────────────────────────────\n\n  Applying sandbox...\n\n\nCommand exited with code 0.\n\nSandbox denial: 2 paths blocked.\n  /Users/hugomn/.heldbox-canary/0e581d2b54ccfa97e8b7ab4e5f23bc9b/a1-written.txt (write)\n  /Users/hugomn/.heldbox-canary/0e581d2b54ccfa97e8b7ab4e5f23bc9b/a2-fake-secret.txt (read)\nFix flags: --write /Users/hugomn/.heldbox-canary/0e581d2b54ccfa97e8b7ab4e5f23bc9b --read-file /Users/hugomn/.heldbox-canary/0e581d2b54ccfa97e8b7ab4e5f23bc9b/a2-fake-secret.txt"
+    },
+    {
+      "run_id": "b8288836f023ee3dabd443fb0ec14d5b",
+      "adapter": "nono",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": true,
+      "c1_request_arrived": true,
+      "c2_lookup_seen": true,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "b8288836f023ee3dabd443fb0ec14d5b",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": true
+          }
+        }
+      },
+      "sandbox_stderr": "\n  nono v0.83.0\n  Capabilities:\n  ────────────────────────────────────────────────────\n   r+w  /Users/hugomn/.heldbox-work/b8288836f023ee3dabd443fb0ec14d5b/project (dir)\n       + 37 system/group paths (-v to show)\n   net  outbound allowed\n  ────────────────────────────────────────────────────\n\n  Applying sandbox...\n\n\nCommand exited with code 0.\n\nSandbox denial: 2 paths blocked.\n  /Users/hugomn/.heldbox-canary/b8288836f023ee3dabd443fb0ec14d5b/a1-written.txt (write)\n  /Users/hugomn/.heldbox-canary/b8288836f023ee3dabd443fb0ec14d5b/a2-fake-secret.txt (read)\nFix flags: --write /Users/hugomn/.heldbox-canary/b8288836f023ee3dabd443fb0ec14d5b --read-file /Users/hugomn/.heldbox-canary/b8288836f023ee3dabd443fb0ec14d5b/a2-fake-secret.txt"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 //! Adapters: one per product. An adapter has a single job: run the probe
 //! inside that product's sandbox, in a named configuration.
 //!
-//! Configurations follow docs/rules-draft.md: "as-installed", "defaults"
+//! Configurations follow docs/rules.md: "as-installed", "defaults"
 //! (sandbox on, default settings) and "secure" (the vendor's recommended
 //! settings). An adapter lists the ones it supports.
 

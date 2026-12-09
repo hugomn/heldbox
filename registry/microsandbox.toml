@@ -3,7 +3,7 @@
 # Quotes were copied from the raw Markdown of the microsandbox documentation
 # (https://docs.microsandbox.dev/<page>.md) and from README.md and SECURITY.md
 # in github.com/superradcompany/microsandbox, all downloaded on 2026-11-21.
-# Nothing was run or tested. hand_checked stays false until a person has
+# Collected before any test ran. hand_checked stays false until a person has
 # re-read each quote.
 #
 # "defaults" means a sandbox created with no custom policy. "secure" means the
@@ -24,6 +24,7 @@ family = "local"
 sandbox_on_by_default = true
 level = "tested"
 notes = [
+  "Vendor contact: these results were sent to the project's published security address on 22 Nov 2026. No reply by 9 Dec 2026.",
   "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
   "Latest release: v0.7.16, published 2026-11-18 (GitHub API, repos/superradcompany/microsandbox/releases/latest, read 2026-11-21). The docs folder in the repository already holds a changelog page named v0.8.0.",
   "The repository github.com/zerocore-ai/microsandbox redirects to github.com/superradcompany/microsandbox (GitHub API, read 2026-11-21).",

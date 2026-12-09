@@ -1,6 +1,6 @@
-# heldbox: the rules, written before testing (DRAFT 0.2, 21 Nov 2026)
+# heldbox: the rules, written before testing (version 0.2, 21 Nov 2026)
 
-Status: draft for Hugo. Not published. This is the document that goes public before the first test runs, so that nobody can say the rules were chosen after seeing the results.
+Status: the questions, the verdicts and the rules for proof were written on 20 Nov 2026, before the first test ran, so that nobody can say they were chosen after seeing the results. Every later change is listed at the end, with its date. Published with the first results on 9 Dec 2026.
 
 ## What heldbox is
 
@@ -136,9 +136,14 @@ If we are wrong, we fix the result and keep the old one visible with a note. Any
 
 ## Who is behind it
 
-Built by Hugo Nogueira, in his own time, with his own equipment and accounts. He is CPTO at Complyance, a compliance software company; heldbox is not a Complyance project. He takes no money from any vendor tested here. Other interests that readers should know about are listed on the ethics page.
+Built by Hugo Nogueira, in his own time, with his own equipment and accounts. He is CPTO at Complyance, a compliance software company; heldbox is not a Complyance project. He takes no money from any vendor tested here. His interests are stated on the "Who is behind it" page.
 
 ## Prior work we build on
 
-Earlier public findings are credited by name and become "known-answer" checks: if an issue that a vendor fixed ever returns, the test shows it. The list is on the site.
+Earlier public findings are credited by name where a result reproduces them. Today that is one: the masked-key result for Claude Code matches anthropics/sandbox-runtime issue #714, reported publicly on 15 Oct 2026. If an issue a vendor has fixed ever returns, a rerun shows it.
 
+## Changes
+
+- 21 Nov 2026: added "How we keep from fooling ourselves", from what the first runs taught us, and on the same day its sixth trap, after the Vercel Sandbox runs.
+- 22 Nov 2026: vendors are contacted through the contact they publish, and a product page says so when none was found.
+- 9 Dec 2026, at publication: the file lost "draft" from its name, and three sentences were corrected to match what exists (this status line, the interests line, the prior work list). No question, verdict or rule for proof changed.

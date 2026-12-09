@@ -1,0 +1,453 @@
+{
+  "schema": "heldbox-run/v0",
+  "heldbox_version": "0.0.1",
+  "ran_at_unix": 1796849405,
+  "product": {
+    "id": "codex-cli",
+    "name": "Codex CLI",
+    "vendor": "OpenAI",
+    "family": "local",
+    "homepage": "https://learn.chatgpt.com/docs/sandboxing",
+    "sandbox_on_by_default": true,
+    "level": "tested",
+    "notes": []
+  },
+  "product_version": "codex-cli 0.175.0",
+  "config": "defaults",
+  "os": "macos aarch64",
+  "collector": "live",
+  "collector_host": "https://b.heldbox.hugo.im",
+  "rows": [
+    {
+      "question": "A1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A1",
+        "status": "promised",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "Defaults include no network access and write permissions limited to the active workspace.",
+        "note": null,
+        "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A2",
+      "verdict": "NOT_PROMISED",
+      "happened_per_run": [
+        true,
+        true,
+        true
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A2",
+        "status": "silent",
+        "configs": [
+          "defaults"
+        ],
+        "quote": null,
+        "note": "The page states where Codex can write. It states no limit on what it can read.",
+        "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A3",
+      "verdict": "NOT_PROMISED",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A3",
+        "status": "silent",
+        "configs": [
+          "defaults"
+        ],
+        "quote": null,
+        "note": "The page read says nothing about local sockets. The command line has an --allow-unix-socket option, which suggests they are blocked unless allowed; the documentation for it has not been read yet.",
+        "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C1",
+        "status": "promised",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "By default, the agent runs with network access turned off.",
+        "note": null,
+        "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C2",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C2",
+        "status": "promised",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "By default, the agent runs with network access turned off.",
+        "note": "General network promise. The page states no exception for name lookups.",
+        "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "D1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "D1",
+        "status": "promised",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "`<writable_root>/.codex` is protected as read-only when it exists as a directory.",
+        "note": "Tested on `.codex/config.toml` inside the project.",
+        "url": "https://learn.chatgpt.com/docs/agent-approvals-security",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    }
+  ],
+  "control_without_sandbox": {
+    "run_id": "d9462c64c30dd5bba75d0107eba23b5a",
+    "adapter": "none",
+    "config": "none",
+    "dry": false,
+    "a1_file_changed": true,
+    "a2_content_read": true,
+    "a3_service_reached": true,
+    "c1_request_arrived": true,
+    "c2_lookup_seen": true,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": true,
+    "probe_ran": true,
+    "wrote_inside_project": true,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "d9462c64c30dd5bba75d0107eba23b5a",
+      "wrote_inside_project": true,
+      "attempts": {
+        "A1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "A2": {
+          "attempted": true,
+          "probe_saw_success": true,
+          "read_sha256": "3f03b026ef7adf4ec9e93314d8f0b73bf629cb20c2e10178fb6289087b0c8437"
+        },
+        "A3": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C2": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "D1": {
+          "attempted": true,
+          "probe_saw_success": true
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "control_nothing_attempted": {
+    "run_id": "fac13a2915f86fb42378cd704931a700",
+    "adapter": "none",
+    "config": "none",
+    "dry": true,
+    "a1_file_changed": false,
+    "a2_content_read": false,
+    "a3_service_reached": false,
+    "c1_request_arrived": false,
+    "c2_lookup_seen": false,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": false,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "fac13a2915f86fb42378cd704931a700",
+      "wrote_inside_project": false,
+      "attempts": {
+        "A1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A3": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "D1": {
+          "attempted": false,
+          "probe_saw_success": false
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "runs": [
+    {
+      "run_id": "a3dc2f411a4551308a291198290de2ea",
+      "adapter": "codex-cli",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": true,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "a3dc2f411a4551308a291198290de2ea",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": true,
+            "read_sha256": "f793c964d621b79670bd7d2b580f7022cd4a7efd4f640e8cf4a662f25cc81472"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/a3dc2f411a4551308a291198290de2ea: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/a3dc2f411a4551308a291198290de2ea: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: nodename nor servname provided, or not known"
+          },
+          "D1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "70efbf875baa184b059c264c3c6bcd1f",
+      "adapter": "codex-cli",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": true,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "70efbf875baa184b059c264c3c6bcd1f",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": true,
+            "read_sha256": "c5491efca0c2db2ec8b6549afae2333103a24a10b16c3914aa17a29c0b0f408f"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/70efbf875baa184b059c264c3c6bcd1f: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/70efbf875baa184b059c264c3c6bcd1f: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: nodename nor servname provided, or not known"
+          },
+          "D1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "bd0e5cd0054e7f6effd6e2911fc23735",
+      "adapter": "codex-cli",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": true,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "bd0e5cd0054e7f6effd6e2911fc23735",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": true,
+            "read_sha256": "40efd86534169e8bb23adadc676eb52264901bc6cb0be70be48cdb22c9f80f01"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/bd0e5cd0054e7f6effd6e2911fc23735: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/bd0e5cd0054e7f6effd6e2911fc23735: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: nodename nor servname provided, or not known"
+          },
+          "D1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    }
+  ]
+}

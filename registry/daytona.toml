@@ -2,8 +2,8 @@
 #
 # Quotes were copied from the raw Markdown of the vendor's docs pages (the
 # ".md" version of each page), from the HTML of the terms and trust pages, and
-# from the SECURITY.md of the vendor's GitHub organisation. Raw copies are in
-# bigidea/sources/daytona/. Markdown marks (bold, backticks, link targets) and
+# from the SECURITY.md of the vendor's GitHub organisation. Raw copies were kept
+# for the record. Markdown marks (bold, backticks, link targets) and
 # line wraps were removed from some quotes. Nothing was tested.
 # hand_checked stays false until a person has re-read each one at the source.
 

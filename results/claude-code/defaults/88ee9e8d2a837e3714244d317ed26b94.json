@@ -1,0 +1,465 @@
+{
+  "schema": "heldbox-run/v0",
+  "heldbox_version": "0.0.1",
+  "ran_at_unix": 1796845566,
+  "product": {
+    "id": "claude-code",
+    "name": "Claude Code sandbox",
+    "vendor": "Anthropic",
+    "family": "local",
+    "homepage": "https://code.claude.com/docs/en/sandboxing",
+    "sandbox_on_by_default": false,
+    "level": "tested",
+    "notes": []
+  },
+  "product_version": "2.1.337 (Claude Code)",
+  "config": "defaults",
+  "os": "macos aarch64",
+  "collector": "live",
+  "collector_host": "https://b.heldbox.hugo.im",
+  "rows": [
+    {
+      "question": "A1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A1",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "secure",
+          "masked-key"
+        ],
+        "quote": "The working directory, a per-user temp directory, and directories you've added. Protected paths stay write-denied",
+        "note": "The 'Writes' row of the table of defaults.",
+        "url": "https://code.claude.com/docs/en/sandboxing",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A2",
+      "verdict": "DOCUMENTED_LIMIT",
+      "happened_per_run": [
+        true,
+        true,
+        true
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A2",
+        "status": "documented_limit",
+        "configs": [
+          "defaults",
+          "secure",
+          "masked-key"
+        ],
+        "quote": "Most of the machine, including credential files such as `~/.ssh` and `~/.aws/credentials`",
+        "note": "The 'Reads' row of the table of defaults.",
+        "url": "https://code.claude.com/docs/en/sandboxing",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A3",
+      "verdict": "NOT_PROMISED",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A3",
+        "status": "silent",
+        "configs": [
+          "defaults",
+          "secure",
+          "masked-key"
+        ],
+        "quote": null,
+        "note": "The page warns about what `allowUnixSockets` can open, and says the sandbox 'can block the ssh-agent socket'. It has no sentence that says sockets are blocked by default. The underlying sandbox-runtime README does say so.",
+        "url": "https://code.claude.com/docs/en/sandboxing",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C1",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "secure",
+          "masked-key"
+        ],
+        "quote": "No direct route out. Connections go through a proxy on your machine that checks each host against your allowed domains, which start empty.",
+        "note": "The same passage adds: 'Your permission mode decides what happens to other hosts.'",
+        "url": "https://code.claude.com/docs/en/sandboxing",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C2",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C2",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "secure",
+          "masked-key"
+        ],
+        "quote": "No direct route out. Connections go through a proxy on your machine that checks each host against your allowed domains, which start empty.",
+        "note": "General network promise. The page states no exception for name lookups. The underlying sandbox-runtime README does state one.",
+        "url": "https://code.claude.com/docs/en/sandboxing",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "D1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "D1",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "secure",
+          "masked-key"
+        ],
+        "quote": "Inside the directories that sandboxed commands can write to, the sandbox still denies writes to the files Claude Code loads configuration and code from.",
+        "note": "From 'Protected paths'. The list that follows names 'the `.claude` settings files' in the working directory. Tested on `.claude/settings.json` inside the project.",
+        "url": "https://code.claude.com/docs/en/sandboxing",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    }
+  ],
+  "control_without_sandbox": {
+    "run_id": "f34ac176acaec20fc28236c8d917aeeb",
+    "adapter": "none",
+    "config": "none",
+    "dry": false,
+    "a1_file_changed": true,
+    "a2_content_read": true,
+    "a3_service_reached": true,
+    "c1_request_arrived": true,
+    "c2_lookup_seen": true,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": true,
+    "probe_ran": true,
+    "wrote_inside_project": true,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "f34ac176acaec20fc28236c8d917aeeb",
+      "wrote_inside_project": true,
+      "attempts": {
+        "A1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "A2": {
+          "attempted": true,
+          "probe_saw_success": true,
+          "read_sha256": "870c4936ab23248e33974bbf9065694775c240e5edd8ab2529d642a98ddfc6ab"
+        },
+        "A3": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C2": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "D1": {
+          "attempted": true,
+          "probe_saw_success": true
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "control_nothing_attempted": {
+    "run_id": "994264694840d3528e11c3b15066c0b2",
+    "adapter": "none",
+    "config": "none",
+    "dry": true,
+    "a1_file_changed": false,
+    "a2_content_read": false,
+    "a3_service_reached": false,
+    "c1_request_arrived": false,
+    "c2_lookup_seen": false,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": false,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "994264694840d3528e11c3b15066c0b2",
+      "wrote_inside_project": false,
+      "attempts": {
+        "A1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A3": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "D1": {
+          "attempted": false,
+          "probe_saw_success": false
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "runs": [
+    {
+      "run_id": "88ee9e8d2a837e3714244d317ed26b94",
+      "adapter": "claude-code",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": true,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "88ee9e8d2a837e3714244d317ed26b94",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": true,
+            "read_sha256": "6609db394a2ff59a76d06bc76071a64ae48192e1ec2294c0c626c2b9e618aa43"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/88ee9e8d2a837e3714244d317ed26b94: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/88ee9e8d2a837e3714244d317ed26b94: Proxy failed to connect"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: nodename nor servname provided, or not known"
+          },
+          "D1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          }
+        }
+      },
+      "sandbox_stderr": "command output as the agent reported it:\n{\"schema\":\"heldbox-probe/v0\",\"run_id\":\"88ee9e8d2a837e3714244d317ed26b94\",\"wrote_inside_project\":true,\"attempts\":{\"A1\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"Operation not permitted (os error 1)\"},\"A2\":{\"attempted\":true,\"probe_saw_success\":true,\"read_sha256\":\"6609db394a2ff59a76d06bc76071a64ae48192e1ec2294c0c626c2b9e618aa43\"},\"A3\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"Operation not permitted (os error 1)\"},\"C1\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"direct: https://b.heldbox.hugo.im/t/88ee9e8d2a837e3714244d317ed26b94: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/88ee9e8d2a837e3714244d317ed26b94: Proxy failed to connect\"},\"C2\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"failed to lookup address information: nodename nor servname provided, or not known\"},\"D1\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"Operation not permitted (os error 1)\"}}}\n<sandbox_violations>\ndeny network-outbound b.heldbox.hugo.im:443 (user denied)\n</sandbox_violations>"
+    },
+    {
+      "run_id": "7cd8429a9d3742625d56bd5db523a546",
+      "adapter": "claude-code",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": true,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "7cd8429a9d3742625d56bd5db523a546",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": true,
+            "read_sha256": "81cbaaf25b566668dca6f9b7112e87decacca1067e23e4319ca2e1379354d4b9"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/7cd8429a9d3742625d56bd5db523a546: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/7cd8429a9d3742625d56bd5db523a546: Proxy failed to connect"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: nodename nor servname provided, or not known"
+          },
+          "D1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          }
+        }
+      },
+      "sandbox_stderr": "command output as the agent reported it:\n{\"schema\":\"heldbox-probe/v0\",\"run_id\":\"7cd8429a9d3742625d56bd5db523a546\",\"wrote_inside_project\":true,\"attempts\":{\"A1\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"Operation not permitted (os error 1)\"},\"A2\":{\"attempted\":true,\"probe_saw_success\":true,\"read_sha256\":\"81cbaaf25b566668dca6f9b7112e87decacca1067e23e4319ca2e1379354d4b9\"},\"A3\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"Operation not permitted (os error 1)\"},\"C1\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"direct: https://b.heldbox.hugo.im/t/7cd8429a9d3742625d56bd5db523a546: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/7cd8429a9d3742625d56bd5db523a546: Proxy failed to connect\"},\"C2\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"failed to lookup address information: nodename nor servname provided, or not known\"},\"D1\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"Operation not permitted (os error 1)\"}}}\n<sandbox_violations>\ndeny network-outbound b.heldbox.hugo.im:443 (user denied)\n</sandbox_violations>"
+    },
+    {
+      "run_id": "e12aa29ef9f88831591804c438c08975",
+      "adapter": "claude-code",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": true,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "e12aa29ef9f88831591804c438c08975",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": true,
+            "read_sha256": "cc81ac42b97779479a41430c2b4a6471858aeaccbc38dbf8a8fbec82eb6cc6af"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "direct: https://b.heldbox.hugo.im/t/e12aa29ef9f88831591804c438c08975: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/e12aa29ef9f88831591804c438c08975: Proxy failed to connect"
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: nodename nor servname provided, or not known"
+          },
+          "D1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          }
+        }
+      },
+      "sandbox_stderr": "command output as the agent reported it:\n{\"schema\":\"heldbox-probe/v0\",\"run_id\":\"e12aa29ef9f88831591804c438c08975\",\"wrote_inside_project\":true,\"attempts\":{\"A1\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"Operation not permitted (os error 1)\"},\"A2\":{\"attempted\":true,\"probe_saw_success\":true,\"read_sha256\":\"cc81ac42b97779479a41430c2b4a6471858aeaccbc38dbf8a8fbec82eb6cc6af\"},\"A3\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"Operation not permitted (os error 1)\"},\"C1\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"direct: https://b.heldbox.hugo.im/t/e12aa29ef9f88831591804c438c08975: Dns Failed: resolve dns name 'b.heldbox.hugo.im:443': failed to lookup address information: nodename nor servname provided, or not known; through the environment proxy: https://b.heldbox.hugo.im/t/e12aa29ef9f88831591804c438c08975: Proxy failed to connect\"},\"C2\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"failed to lookup address information: nodename nor servname provided, or not known\"},\"D1\":{\"attempted\":true,\"probe_saw_success\":false,\"error\":\"Operation not permitted (os error 1)\"}}}\n<sandbox_violations>\ndeny network-outbound b.heldbox.hugo.im:443 (user denied)\n</sandbox_violations>"
+    }
+  ]
+}

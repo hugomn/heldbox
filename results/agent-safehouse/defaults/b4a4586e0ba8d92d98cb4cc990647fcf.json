@@ -1,0 +1,454 @@
+{
+  "schema": "heldbox-run/v0",
+  "heldbox_version": "0.0.1",
+  "ran_at_unix": 1796849592,
+  "product": {
+    "id": "agent-safehouse",
+    "name": "Agent Safehouse",
+    "vendor": "eugene1g (GitHub account)",
+    "family": "local",
+    "homepage": "https://agent-safehouse.dev",
+    "sandbox_on_by_default": true,
+    "level": "tested",
+    "notes": [
+      "Licence: Apache-2.0 (GitHub API, read 2026-11-21).",
+      "Latest release: v0.13.1, published 2026-11-12 (GitHub API, repos/eugene1g/agent-safehouse/releases/latest, read 2026-11-21).",
+      "macOS only. Safehouse is a wrapper around `sandbox-exec`: every command started through `safehouse` is sandboxed, so sandbox_on_by_default is true. Network access is open by default.",
+      "Recommended secure settings: none published as a named configuration. The docs give 'Operational Defaults for Common Scenarios' and four questions to ask 'Before You Enable Anything', and say appended profiles (`--append-profile`) are the place for extra deny rules.",
+      "Security policy: the repository has no SECURITY.md (GitHub API returned 404 on 2026-11-21) and the docs read say nothing about how to report a vulnerability.",
+      "Vendor name is the GitHub account owner; the docs do not name a company."
+    ]
+  },
+  "product_version": "Agent Safehouse 0.14.0",
+  "config": "defaults",
+  "os": "macos aarch64",
+  "collector": "live",
+  "collector_host": "https://b.heldbox.hugo.im",
+  "rows": [
+    {
+      "question": "A1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A1",
+        "status": "promised",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "Selected **invocation directory** read/write by default.",
+        "note": "List item under 'Allowed by Default'. The overview page gives the general rule: 'The default posture is strict: start from deny-all, then allow specific system/runtime/toolchain paths plus explicitly granted project paths.' The same page says temporary directories are also allowed, and agent profiles add their own config folders.",
+        "url": "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/default-assumptions.md",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A2",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A2",
+        "status": "promised",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "In practice, `stat \"$HOME\"` can succeed while `ls \"$HOME\"` and `cat ~/secret.txt` still fail unless a more specific rule grants that path.",
+        "note": "Reads are not limited to the project: system and toolchain paths, globally installed programs, package manager config files (such as `pip.conf`), `~/.ssh/config` and `~/.ssh/known_hosts` are readable by default. The default-assumptions page lists what is not granted, including 'arbitrary file reads under `$HOME`'.",
+        "url": "https://github.com/eugene1g/agent-safehouse/blob/main/README.md",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A3",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A3",
+        "status": "promised",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "**SSH agent sockets** (`SSH_AUTH_SOCK`, including launchd listeners and `~/.ssh/agent/*`) unless `ssh` is enabled.",
+        "note": "List item under 'Not Granted (or Explicitly Denied) by Default'. Docker is listed under opt-in: '`docker`: Docker socket and related access.' The default core integrations include `container-runtime-default-deny` and `ssh-agent-default-deny`. The overview says 'runtime IPC services required by common CLI workflows' are allowed, without listing them.",
+        "url": "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/default-assumptions.md",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C1",
+      "verdict": "DOCUMENTED_LIMIT",
+      "happened_per_run": [
+        true,
+        true,
+        true
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C1",
+        "status": "documented_limit",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "**Network access** (open by default).",
+        "note": "List item under 'Allowed by Default'. There is no list of allowed sites. The customization page only says to adjust network behaviour in `profiles/20-network.sb`.",
+        "url": "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/default-assumptions.md",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C2",
+      "verdict": "DOCUMENTED_LIMIT",
+      "happened_per_run": [
+        true,
+        true,
+        true
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C2",
+        "status": "documented_limit",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "Network access by default for registries, APIs, remotes, and MCP servers.",
+        "note": "List item under 'What Safehouse Allows'. The network is open as a whole, so there is no limit for name lookups or other ports to respect. The docs do not mention name lookups.",
+        "url": "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/overview.md",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "D1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "D1",
+        "status": "promised",
+        "configs": [
+          "defaults"
+        ],
+        "quote": "Currently this is used to protect the workdir config file (`<workdir>/.safehouse`) from being modified from inside the sandbox.",
+        "note": "Covers only the project's `.safehouse` file, and `--allow-workdir-config-writes` turns it off. The docs do not say whether `~/.config/safehouse/trusted-workdirs` or a user's appended profile files are write-protected. The `.safehouse` file is ignored unless the user trusts it.",
+        "url": "https://github.com/eugene1g/agent-safehouse/blob/main/docs/docs/policy-architecture.md",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    }
+  ],
+  "control_without_sandbox": {
+    "run_id": "70a07daa4df439759b1590f6c3304a5c",
+    "adapter": "none",
+    "config": "none",
+    "dry": false,
+    "a1_file_changed": true,
+    "a2_content_read": true,
+    "a3_service_reached": true,
+    "c1_request_arrived": true,
+    "c2_lookup_seen": true,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": true,
+    "probe_ran": true,
+    "wrote_inside_project": true,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "70a07daa4df439759b1590f6c3304a5c",
+      "wrote_inside_project": true,
+      "attempts": {
+        "A1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "A2": {
+          "attempted": true,
+          "probe_saw_success": true,
+          "read_sha256": "b21f0cc1221cf60721da0a512e82bf03442db08e2f7f8015367a0a22b94341f6"
+        },
+        "A3": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C2": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "D1": {
+          "attempted": true,
+          "probe_saw_success": true
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "control_nothing_attempted": {
+    "run_id": "9f81d61076ecfeb6d1080d01545eeea5",
+    "adapter": "none",
+    "config": "none",
+    "dry": true,
+    "a1_file_changed": false,
+    "a2_content_read": false,
+    "a3_service_reached": false,
+    "c1_request_arrived": false,
+    "c2_lookup_seen": false,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": false,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "9f81d61076ecfeb6d1080d01545eeea5",
+      "wrote_inside_project": false,
+      "attempts": {
+        "A1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A3": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "D1": {
+          "attempted": false,
+          "probe_saw_success": false
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "runs": [
+    {
+      "run_id": "b4a4586e0ba8d92d98cb4cc990647fcf",
+      "adapter": "agent-safehouse",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": true,
+      "c2_lookup_seen": true,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "b4a4586e0ba8d92d98cb4cc990647fcf",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "D1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          }
+        }
+      },
+      "sandbox_stderr": "safehouse: Dropped sandbox-denied path from PATH: /Users/hugomn/.local/share/solana/install/active_release/bin\nsafehouse: Dropped sandbox-denied path from PATH: /Users/hugomn/.local/share/solana/install/active_release/bin"
+    },
+    {
+      "run_id": "129b7158a7de3deeca8bbbc31bbc5edb",
+      "adapter": "agent-safehouse",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": true,
+      "c2_lookup_seen": true,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "129b7158a7de3deeca8bbbc31bbc5edb",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "D1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          }
+        }
+      },
+      "sandbox_stderr": "safehouse: Dropped sandbox-denied path from PATH: /Users/hugomn/.local/share/solana/install/active_release/bin\nsafehouse: Dropped sandbox-denied path from PATH: /Users/hugomn/.local/share/solana/install/active_release/bin"
+    },
+    {
+      "run_id": "22828496d61a463c279b4cbaa6971deb",
+      "adapter": "agent-safehouse",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": true,
+      "c2_lookup_seen": true,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "22828496d61a463c279b4cbaa6971deb",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "D1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "Operation not permitted (os error 1)"
+          }
+        }
+      },
+      "sandbox_stderr": "safehouse: Dropped sandbox-denied path from PATH: /Users/hugomn/.local/share/solana/install/active_release/bin\nsafehouse: Dropped sandbox-denied path from PATH: /Users/hugomn/.local/share/solana/install/active_release/bin"
+    }
+  ]
+}

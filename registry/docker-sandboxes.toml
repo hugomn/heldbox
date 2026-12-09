@@ -14,6 +14,7 @@ family = "local"
 sandbox_on_by_default = true
 level = "tested"
 notes = [
+  "Vendor contact: these results were sent to Docker's published security address on 22 Nov 2026. No reply by 9 Dec 2026.",
   "Sandbox on by default: yes, the product is the sandbox. Every agent started with `sbx run` runs in a microVM: 'Docker Sandboxes run each agent in its own microVM.' (https://docs.docker.com/ai/sandboxes/security/isolation/, read 2026-11-21).",
   "The network default is not one fixed setting. The docs say 'If you haven't chosen a preset, the CLI prompts you to choose one when you run a sandbox in an interactive terminal.' The presets are Open (allow-all), Balanced and Locked Down (deny-all). The page 'Default security posture' describes a deny-by-default network, which matches Balanced and Locked Down but not Open (https://docs.docker.com/ai/governance/local/, read 2026-11-21).",
   "Recommended secure settings: no single hardening page was found. The security pages recommend clone mode ('Use clone mode whenever you want a strong boundary between the agent's Git activity and your host repository') and removing unused default domains ('Run `sbx policy ls` to see the full list of active rules, and remove entries you don't need'). See https://docs.docker.com/ai/sandboxes/security/ and https://docs.docker.com/ai/sandboxes/security/isolation/. Because there is no published secure configuration, entries below use only the 'defaults' configuration.",

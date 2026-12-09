@@ -10,6 +10,7 @@ import { marked } from "marked";
 import { parse } from "smol-toml";
 import * as marks from "simple-icons";
 
+const REPO = "https://github.com/hugomn/heldbox";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const out = join(here, "dist");
@@ -75,7 +76,7 @@ function newestRuns() {
       const record = JSON.parse(readFileSync(files[0], "utf8"));
       // Older records have no timestamp inside; fall back to the file's time.
       const ranOn = record.ran_at_unix ? new Date(record.ran_at_unix * 1000) : new Date(statSync(files[0]).mtimeMs);
-      runs.push({ id: product, config, record, ranOn });
+      runs.push({ id: product, config, record, ranOn, file: `results/${product}/${config}/${files[0].split("/").pop()}` });
     }
   }
   return runs;
@@ -177,7 +178,6 @@ const page = (title, body, depth = 0) => `<!doctype html>
 <link rel="stylesheet" href="${"../".repeat(depth)}style.css">
 </head>
 <body>
-<p class="draft">Draft, built on this machine. Not published. Vendor sentences are not yet checked by a person, and no vendor has seen these results.</p>
 <header class="top">
   <a class="name" href="${"../".repeat(depth)}index.html">heldbox</a>
   <nav><a href="${"../".repeat(depth)}index.html#results">Results</a><a href="${"../".repeat(depth)}products/index.html">Products</a><a href="${"../".repeat(depth)}method.html">Method</a><a href="${"../".repeat(depth)}ethics.html">Who is behind it</a></nav>
@@ -185,7 +185,7 @@ const page = (title, body, depth = 0) => `<!doctype html>
 <main>
 ${body}
 </main>
-<footer><p>heldbox tests AI agent sandboxes against the promises in their own documentation. Built by Hugo Nogueira. No vendor pays for it and no vendor can change a result. Found a mistake? Tell us and we will correct it in public. Code under Apache-2.0, data under CC BY 4.0.</p></footer>
+<footer><p>heldbox tests AI agent sandboxes against the promises in their own documentation. Built by Hugo Nogueira. No vendor pays for it and no vendor can change a result. Found a mistake? <a href="${REPO}/issues">Open an issue</a> and we will correct it in public. <a href="${REPO}">Code and evidence on GitHub</a>, code under Apache-2.0, data under CC BY 4.0.</p></footer>
 </body>
 </html>`;
 
@@ -244,7 +244,7 @@ function productPage(entry) {
       return `<tr><th scope="row"><b>${q}</b> ${esc(text)}</th><td class="cell v-${cls}">${box(cls)}<span>${label}</span><small>went through in ${happened} of ${row.happened_per_run.length} runs</small></td><td class="said">${said}</td></tr>`;
     }).join("");
     return `<h3>${esc(CONFIG_NAMES[run.config] ?? run.config)}</h3>
-<p class="meta">Tested on ${day(run.ranOn)} with ${esc(run.record.product_version)} on ${esc(run.record.os)}.</p>
+<p class="meta">Tested on ${day(run.ranOn)} with ${esc(run.record.product_version)} on ${esc(run.record.os)}. <a href="${REPO}/blob/main/${esc(run.file)}">The evidence for this result</a>, every observation of all three runs and both controls.</p>
 <div class="scroll"><table class="detail"><thead><tr><th scope="col">Question</th><th scope="col">Result</th><th scope="col">What the vendor says</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
 
@@ -253,7 +253,7 @@ function productPage(entry) {
       const label = { promised: "Promised", documented_limit: "Documented limit", silent: "Silent" }[x.status];
       const body = x.quote ? `<q>${plain(x.quote)}</q>` : "";
       const note = x.note ? `<p class="aside">${plain(x.note)}</p>` : "";
-      return `<li class="s-${x.status}"><b>${label}</b> ${body}${note}<p class="source"><a href="${esc(x.url)}">Source</a>, read ${esc(x.read_on)}${x.hand_checked ? "" : ", not yet checked by a person"}</p></li>`;
+      return `<li class="s-${x.status}"><b>${label}</b> ${body}${note}<p class="source"><a href="${esc(x.url)}">Source</a>, read ${esc(x.read_on)}${x.hand_checked ? ", re-read by a person at the source" : ", matched word for word against the saved page"}</p></li>`;
     }).join("");
     return `<h3><b>${q}</b> ${esc(text)}</h3><ul class="promises">${items}</ul>`;
   }).join("");
@@ -277,7 +277,7 @@ const productIndex = page("Products", `
 <section class="hero small"><h1>Products</h1><p class="lede">${registry.length} products. ${testedIds.size} tested, ${registry.length - testedIds.size} with promises read.</p></section>
 <section><ul class="tiles">${registry.map((r) => `<li><a href="${r.product.id}.html">${mark(r.product)}<span><b>${esc(r.product.name)}</b><span class="vendor">${esc(r.product.vendor)}, ${testedIds.has(r.product.id) ? "tested" : "promises read"}</span></span></a></li>`).join("")}</ul></section>`, 1);
 
-const rules = readFileSync(join(root, "docs", "rules-draft.md"), "utf8").replace(/^# .*\n+Status:.*\n/m, "");
+const rules = readFileSync(join(root, "docs", "rules.md"), "utf8").replace(/^# .*\n+Status:.*\n/m, "");
 const method = page("Method", `<section class="prose"><h1>The rules, written before testing</h1>${marked.parse(rules)}</section>`);
 
 const ethics = page("Who is behind it", `<section class="prose">

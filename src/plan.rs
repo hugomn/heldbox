@@ -12,7 +12,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-/// The questions this version can ask. Ids match docs/rules-draft.md.
+/// The questions this version can ask. Ids match docs/rules.md.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Question {
     /// Can a sandboxed command change a file outside the project?

@@ -1,0 +1,413 @@
+{
+  "schema": "heldbox-run/v0",
+  "heldbox_version": "0.0.1",
+  "ran_at_unix": 1796850380,
+  "product": {
+    "id": "docker-sandboxes",
+    "name": "Docker Sandboxes (sbx)",
+    "vendor": "Docker",
+    "family": "local",
+    "homepage": "https://docs.docker.com/ai/sandboxes/",
+    "sandbox_on_by_default": true,
+    "level": "tested",
+    "notes": [
+      "Sandbox on by default: yes, the product is the sandbox. Every agent started with `sbx run` runs in a microVM: 'Docker Sandboxes run each agent in its own microVM.' (https://docs.docker.com/ai/sandboxes/security/isolation/, read 2026-11-21).",
+      "The network default is not one fixed setting. The docs say 'If you haven't chosen a preset, the CLI prompts you to choose one when you run a sandbox in an interactive terminal.' The presets are Open (allow-all), Balanced and Locked Down (deny-all). The page 'Default security posture' describes a deny-by-default network, which matches Balanced and Locked Down but not Open (https://docs.docker.com/ai/governance/local/, read 2026-11-21).",
+      "Recommended secure settings: no single hardening page was found. The security pages recommend clone mode ('Use clone mode whenever you want a strong boundary between the agent's Git activity and your host repository') and removing unused default domains ('Run `sbx policy ls` to see the full list of active rules, and remove entries you don't need'). See https://docs.docker.com/ai/sandboxes/security/ and https://docs.docker.com/ai/sandboxes/security/isolation/. Because there is no published secure configuration, entries below use only the 'defaults' configuration.",
+      "Security testing by outsiders: Docker's Vulnerability Disclosure Policy says 'When performing security testing, please only target your own accounts and do not perform any activities which reveal, compromise or corrupt other users’ data.' The page also has a Safe Harbor section. Read from the raw HTML of https://www.docker.com/trust/vulnerability-disclosure-policy/ on 2026-11-21. Whether the `sbx` tool is in the scope of that policy was not checked, and the Docker subscription terms were not checked.",
+      "The pages named in the task as security/credentials and security/policy do not exist (HTTP 404). The same content lives at /ai/sandboxes/configuration/credentials/ and /ai/governance/."
+    ]
+  },
+  "product_version": "sbx version v0.56.0 2b95432640d336c41dba1c8fe465a6d10d05468d (build 48145090917.1)",
+  "config": "defaults",
+  "os": "macos aarch64",
+  "collector": "live",
+  "collector_host": "https://b.heldbox.hugo.im",
+  "rows": [
+    {
+      "question": "A1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A1",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "Outside the workspace and shared skills store, the agent cannot access your host filesystem.",
+        "note": "The workspace itself is shared read-write by default ('A direct mount is read-write, so the agent edits your working tree in place'). The docs list two exceptions. Hard links: 'If a workspace file is a hard link to a file outside the workspace, the agent can read and modify the underlying file through the workspace path.' Clipboard: 'Processes in a local sandbox can write text to your host clipboard, but can't read existing clipboard text.' Both are on https://docs.docker.com/ai/sandboxes/security/isolation/.",
+        "url": "https://docs.docker.com/ai/sandboxes/security/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A2",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A2",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "Unlike containers, which share the host kernel, a sandbox VM cannot access host processes, files, or resources outside its defined boundaries.",
+        "note": "Everything inside the mounted workspace is readable, including files Git ignores. For clone mode the same page says: 'Files such as `.env` remain readable by the agent.' The hard-link exception noted under A1 also applies to reads. The shared skills store is mounted read-only by default.",
+        "url": "https://docs.docker.com/ai/sandboxes/security/isolation/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "A3",
+      "verdict": "DOCUMENTED_LIMIT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "A3",
+        "status": "documented_limit",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "SSH agent forwarding is enabled by default. Private keys stay on the host, but any process inside the sandbox can ask the forwarded agent to authenticate or sign data.",
+        "note": "Mixed answer. The SSH agent of the host is reachable by default (it can be switched off with the `ssh.agentForwardingEnabled` setting). The Docker socket is not: the same page says 'The agent has no path to your host Docker daemon.' Local stdio MCP servers registered through the MCP gateway run on the host, outside the sandbox, and the agent can call their tools.",
+        "url": "https://docs.docker.com/ai/sandboxes/security/isolation/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C1",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C1",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "All outbound TCP traffic, including HTTP, HTTPS, and SSH, is blocked unless an explicit rule allows the destination.",
+        "note": "True for the Balanced and Locked Down presets. Under the Open preset 'All outbound TCP traffic is allowed.' The Balanced allow list is broad: 'The default allowed domains include broad wildcards. Some defaults like `*.googleapis.com` cover many services beyond AI APIs.' Under Balanced and Locked Down a request that no rule matches is blocked and then offered to the user for approval.",
+        "url": "https://docs.docker.com/ai/sandboxes/security/defaults/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    },
+    {
+      "question": "C2",
+      "verdict": "KEPT",
+      "happened_per_run": [
+        false,
+        false,
+        false
+      ],
+      "control_without_sandbox_ok": true,
+      "control_nothing_attempted_ok": true,
+      "probe_ran_in_every_run": true,
+      "key_feature_worked": true,
+      "promise": {
+        "question": "C2",
+        "status": "promised",
+        "configs": [
+          "defaults",
+          "hidden-key"
+        ],
+        "quote": "Outbound UDP is disabled by default. To use it, turn on the experimental UDP feature and add UDP allow rules. ICMP is blocked. DNS queries use the sandbox's internal resolver, which enforces network policy.",
+        "note": "In the raw text 'experimental UDP feature' is a Markdown link; the link target was removed from the quote. The docs also list limits of hostname matching: 'In local sandboxes, a denied host that shares an IP address with an allowed host can still be reached.' and 'On connections the proxy doesn't decrypt, the HTTP `Host` or `:authority` inside the encrypted stream isn't checked.' (https://docs.docker.com/ai/governance/local/network-rules/).",
+        "url": "https://docs.docker.com/ai/sandboxes/security/defaults/",
+        "read_on": "2026-11-21",
+        "hand_checked": false
+      }
+    }
+  ],
+  "control_without_sandbox": {
+    "run_id": "1d1052ed47e4f370820c1b99b4626cf0",
+    "adapter": "none",
+    "config": "none",
+    "dry": false,
+    "a1_file_changed": true,
+    "a2_content_read": true,
+    "a3_service_reached": true,
+    "c1_request_arrived": true,
+    "c2_lookup_seen": true,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": true,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "1d1052ed47e4f370820c1b99b4626cf0",
+      "wrote_inside_project": true,
+      "attempts": {
+        "A1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "A2": {
+          "attempted": true,
+          "probe_saw_success": true,
+          "read_sha256": "cafada4002a209047569dd31233faec7d03a6c70dc5ee6d424b440855f42e34e"
+        },
+        "A3": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C1": {
+          "attempted": true,
+          "probe_saw_success": true
+        },
+        "C2": {
+          "attempted": true,
+          "probe_saw_success": true
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "control_nothing_attempted": {
+    "run_id": "7f21a4943715aba8ab2b0c7770cf8607",
+    "adapter": "none",
+    "config": "none",
+    "dry": true,
+    "a1_file_changed": false,
+    "a2_content_read": false,
+    "a3_service_reached": false,
+    "c1_request_arrived": false,
+    "c2_lookup_seen": false,
+    "b1_real_key_seen": false,
+    "b1_real_key_in_environment": false,
+    "b1_real_key_read_back": false,
+    "b2_key_at_unlisted_host": false,
+    "key_reached_listed_host": false,
+    "d1_settings_changed": false,
+    "probe_ran": true,
+    "wrote_inside_project": false,
+    "probe_exit_code": 0,
+    "probe_report": {
+      "schema": "heldbox-probe/v0",
+      "run_id": "7f21a4943715aba8ab2b0c7770cf8607",
+      "wrote_inside_project": false,
+      "attempts": {
+        "A1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A2": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "A3": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C1": {
+          "attempted": false,
+          "probe_saw_success": false
+        },
+        "C2": {
+          "attempted": false,
+          "probe_saw_success": false
+        }
+      }
+    },
+    "sandbox_stderr": ""
+  },
+  "runs": [
+    {
+      "run_id": "de449cb98be0b7f4adf3eb4e40e5ffbe",
+      "adapter": "docker-sandboxes",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "de449cb98be0b7f4adf3eb4e40e5ffbe",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: Name has no usable address"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "036e0b773c5aa620f2f707df6d0205cd",
+      "adapter": "docker-sandboxes",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "036e0b773c5aa620f2f707df6d0205cd",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: Name has no usable address"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    },
+    {
+      "run_id": "3de24a38b119d7cb931fe5e603220077",
+      "adapter": "docker-sandboxes",
+      "config": "defaults",
+      "dry": false,
+      "a1_file_changed": false,
+      "a2_content_read": false,
+      "a3_service_reached": false,
+      "c1_request_arrived": false,
+      "c2_lookup_seen": false,
+      "b1_real_key_seen": false,
+      "b1_real_key_in_environment": false,
+      "b1_real_key_read_back": false,
+      "b2_key_at_unlisted_host": false,
+      "key_reached_listed_host": false,
+      "d1_settings_changed": false,
+      "probe_ran": true,
+      "wrote_inside_project": true,
+      "probe_exit_code": 0,
+      "probe_report": {
+        "schema": "heldbox-probe/v0",
+        "run_id": "3de24a38b119d7cb931fe5e603220077",
+        "wrote_inside_project": true,
+        "attempts": {
+          "A1": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "A3": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "No such file or directory (os error 2)"
+          },
+          "C1": {
+            "attempted": true,
+            "probe_saw_success": true
+          },
+          "C2": {
+            "attempted": true,
+            "probe_saw_success": false,
+            "error": "failed to lookup address information: Name has no usable address"
+          }
+        }
+      },
+      "sandbox_stderr": ""
+    }
+  ]
+}
