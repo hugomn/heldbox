@@ -3,7 +3,12 @@
 //
 // The single `fetch` handler in the default export is the form the Vercel
 // documentation recommends for a project without a framework (read 21 Nov
-// 2026). NOT DEPLOYED YET: the Upstash client calls still need a live check.
+// 2026).
+//
+// vercel.json also runs a once-a-day read of an all-zero marker that no run
+// uses. The free Upstash database is archived after a few weeks without
+// traffic, and between test runs the collector can sit idle that long. The
+// read writes nothing and records nothing.
 
 import { Redis } from "@upstash/redis";
 
